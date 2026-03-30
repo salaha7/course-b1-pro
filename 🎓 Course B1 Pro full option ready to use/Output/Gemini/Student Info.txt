@@ -1,0 +1,12 @@
+khaled Eltomi
+
+khaled.eltomi.1@student.course.local
+===
+TEACHER_CREDENTIALS = {
+            username: 'teacher',
+            password: 'TeachB1_2024!',
+            name: 'Salah Teacher',
+====
+khaled Eltomi
+khaled336
+6hyd82ni

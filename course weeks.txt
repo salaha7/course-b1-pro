@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mobile Friendly Course</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      background: #f4f6f9;
+      color: #333;
+      padding: 10px;
+    }
+
+    .week {
+      background: white;
+      margin: 10px 0;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+
+    .week-header {
+      padding: 15px;
+      font-size: 18px;
+      font-weight: bold;
+      background: linear-gradient(90deg, #2196F3, #1565C0);
+      color: white;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .week-header span {
+      font-size: 20px;
+      transition: transform 0.3s ease;
+    }
+
+    .week-content {
+      display: none;
+      padding: 15px;
+      font-size: 15px;
+      color: #555;
+    }
+
+    .video-frame {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      margin-top: 10px;
+    }
+
+    .video-frame iframe {
+      position: absolute;
+      top:0; left:0;
+      width:100%; height:100%;
+      border:0;
+      border-radius: 8px;
+    }
+
+    .lesson-text {
+      background: #fff;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      margin-top: 20px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .resources {
+      margin-top: 10px;
+    }
+
+    .resources a, button {
+      display: inline-block;
+      margin: 5px 10px 0 0;
+      padding: 8px 15px;
+      background: #2196F3;
+      color: white;
+      border-radius: 5px;
+      text-decoration: none;
+      font-size: 14px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .resources a:hover, button:hover {
+      background: #1565C0;
+    }
+
+    /* Expanded state */
+    .active .week-content {
+      display: block;
+    }
+    .active .week-header span {
+      transform: rotate(90deg);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Week 1 -->
+  <div class="week" onclick="toggleWeek(this)">
+    <div class="week-header">
+      Week 1: My Family <span>▶</span>
+    </div>
+    <div class="week-content">
+      <p>This week’s topic is <strong>My Family</strong>.</p>
+      <div class="video-frame">
+        <iframe src="https://videoo.org/v/embed/xwFAn23LQ10si9EWmOmNWDKrIR5cl"
+          allowfullscreen
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">
+        </iframe>
+      </div>
+
+      <!-- Lesson text under the video -->
+      <div class="lesson-text" id="lessonText">
+My Family
+My husband
+My wife
+What is your husband's / wife's job?
+My wife's job is a nurse
+My wife's job is a housewife
+My husband's job is a teacher
+Does he/she do a full-time job or a part-time?
+Yes, she is doing a full-time
+She has a part-time job
+Is your husband/wife also from your country?
+Yes, my wife is from my own country
+She's not from my country she's from the UK
+Does your husband/wife help you with household chores?
+He helps me with household chores
+She helps me with household chores
+How long have you been married?
+We have been married for five years
+When did you get married?
+We got married on 25th of December 2007
+Is he/she caring?
+She's very caring she looks after me my children the whole family
+He's very caring she looks after me my children the whole family
+My children
+Do you have children?
+Yes, I have children 
+How many children do you have?
+I have two children
+How old are they?
+One is 16, and one is 13
+What do your children like to do?
+My children like to play football
+What are the things that they don't like?
+My children don't like to eat pasta 
+Do they like to play outside or prefer to stay at home with their gadgets?
+My children like to go out and play football or 
+My children love to play with their gadgets and they like to watch TV
+What kind of TV programmes do they like?
+My children would like to watch TV
+My Family Home
+Do you live in a flat or a house?
+I live in a flat
+I live in a house
+How many bedrooms are there in your house?
+There are three bedrooms in my house
+Do you have a garden in your house / flat?
+Yes, I have a garden in my house
+What is your favourite part of your house / flat?
+My favourite part is my garden because I love to go out and spend some time in the garden 
+Do you have your personal drive way?
+Yes, I have my personal drive way
+Do you clean your house regularly?
+Yes, we clean our house regularly once a week
+What can you see from your bedroom?
+I can see a playground from my bedroom 
+I can see traffic lights from my bedroom
+I can see a house from my bedroom
+I can see a train station from my bedroom
+I can see shops from my bedroom
+Family Activities
+What kind of activities do you enjoy doing with your family?
+We play football together 
+We go on picnics together 
+We sometimes go to the cinema to watch films 
+We do cooking together
+Do you like to go for picnics often?
+Yes, I like to go for picnics and my children enjoy
+Do you often have parties at your home?
+Yes, we have parties at my home on special occasions for example birthdays or any religious festivals
+What is your best family travel destination?
+My best family travel destination is Scotland 
+How often do you go out for dinners?
+We go out for dinners once a month 
+We don't go for months
+Do you do Barbecues sometime?
+Yes, we do barbecues my children love barbecues
+How important are family activities in your view?
+Family activities are critical in my view because doing family activities whether It's a birthday party or whether It's a barbecue or a picnic relaxes It's not only good mentally, but physically as well
+My Family Pet
+What type of pet do you have?
+I have a cat 
+I have a dog
+I have a parrot
+What breed is it?
+I have a German shepherd
+What is its name?
+Its name is Tom
+Is it friendly?
+Yes, It is very friendly
+Who looks after it the most?
+My children are looking after it most of the time and they take it for a walk as well
+Do you take it out often?
+My children take it out for a walk 
+What does your pet like to do most?
+My pet likes to play with a ball with my children in the park 
+How old is your pet?
+My pet is five years old 
+
+      </div>
+
+      <!-- Download button -->
+      <div class="resources">
+        <button onclick="downloadLesson('lessonText','My_Family_Lesson.txt')">⬇ Download Lesson</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Week 2 -->
+  <div class="week" onclick="toggleWeek(this)">
+    <div class="week-header">
+      Week 2: Festivals <span>▶</span>
+    </div>
+    <div class="week-content">
+      <p>This week’s topic is <strong>Festivals</strong>.</p>
+
+      <!-- Your custom video embed -->
+      <div id="videoo_frame">
+        <div style="left: 0; width: 100%; height: 0; position: relative; padding-bottom: 56.25%;">
+          <figure style="left: 0; width: 100%; height: 0; position: relative; padding-bottom: 56.25%; margin: 0;">
+            <iframe src="https://videoo.org/v/embed/4bdhl9pMYbksipg0wKhbG5O4pN"
+              scrolling="no"
+              style="border: 0; top: 0; left: 0; width: 100%; height: 100%; position: absolute; overflow:hidden; border-radius: 5px;"
+              allowfullscreen="1"
+              allow="clipboard-read;accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture">
+            </iframe>
+          </figure>
+        </div>
+      </div>
+
+      <!-- Lesson text under the video -->
+      <div class="lesson-text" id="lessonFestivals">
+Festivals
+What are some of the most popular festivals or celebrations in your country?
+My country's most popular festivals or celebrations are Eid, Christmas Eve, Holy Diwali, and Halloween.
+When are they celebrated?
+Eid is celebrated after Ramadan the other one is two and a half months after the first Eid
+Are they religious festivals?
+Yes, some of them are religious for example Eid and Christmas and Easter are religious festivals.
+whereas Basant and other festivals like color throwing are not religious festivals.
+Is attending a mosque Temple or Church on that day part of the celebration?
+Yes, on Eid the first thing the Muslims do is go to the Mosque in the morning and have a collective prayer and after that, they enjoy the whole day by engaging in different types of celebrations like eating
+different types of foods and going to their relatives' houses.
+Christmas they go to church for a service in the morning and after that, they go to their relatives' houses
+Are there special foods connected with the celebrations?
+Yes, there are special foods connected with celebrations for example people make rice, people make sweets, food, people make puddings, and other things.
+Is gift-giving a part of these festivals?
+Yes, people exchange gifts or presents to small children and elderly people
+What are some of the things that are done at the festival or celebration?
+There are many things that people do on this festival for example they go to the mosque they go to the Church or they go to the Temple and after the prayer they come back they meet their relatives they eat nice food then they go for a collective celebration or a dance or some singing competition and then they have barbecues and exchange gifts after that they enjoy their time
+Do you enjoy these festivals?
+Yes, I do enjoy these festivals the best thing about this festival is that people forget about past grudges and grievances and they forgive each other they hug each other they exchange gifts which is very good and it's a kind of a very positive activity
+Do you decorate your house for the celebration?
+Muslims decorate their houses before Eid and put lights on Christians decorate their houses before Christmas or Easter Christmas tree and in the same way Hindus decorate their houses before Diwali
+Are there special songs associated with the celebration?
+There are special songs,hymns and religious songs
+No, there are no specific songs
+Can you tell me about the wedding traditions in your country?
+Yes, the wedding traditions in our in my country are quite long they last for three or four days and many guests almost all the relatives are invited with children and all the whole families are invited they eat food they sing songs
+Describe the wedding you have been to or heard about.
+We went to a wedding last year my cousin's wedding it was such a nice gathering of all of my friends and cousins were also invited so we had singing competitions we danced a lot we had beautiful dresses and we
+went to the banquet hall and ate some very nice food
+What gifts do you usually give to the bride or groom?
+Some people in my country give money envelopes obviously as a gift so that the bridegroom can buy whatever they like or some people bring flowers some people give different types of gifts like cakes
+Are there any traditional wedding dances or songs in your country?
+Yes, there are many traditional songs and dances in my country there are especially songs that are particular to this wedding tradition and they mentioned the love kindness and compassion between husband and wife between bridegroom and mate so these are quite nice beautiful songs
+Do you celebrate New Year's Eve in your country?
+Yes, we do celebrate New Year Eve in my country people go out people watch the fireworks
+How do you celebrate it?
+I go out and sometimes I take my children out as well if the weather is fine because you know it's really cold in December and we watch the fireworks sometimes we also buy fireworks and do it at home
+Do you enjoy going to festivals why or why not?
+Yes, I love to go to the festival it is a very good routine very good thing to break your routine and you meet new people you make friends and you meet your old friends' relatives and you enjoy your time
+
+      </div>
+
+      <!-- Download button -->
+      <div class="resources">
+        <button onclick="downloadLesson('lessonFestivals','Festivals_Lesson.txt')">⬇ Download Lesson</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Weeks 3–7 similarly -->
+
+  <script>
+    function toggleWeek(element) {
+      element.classList.toggle("active");
+    }
+
+    function downloadLesson(elementId, filename) {
+      const text = document.getElementById(elementId).innerText;
+      const blob = new Blob([text], { type: "text/plain" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      link.click();
+    }
+  </script>
+
+</body>
+</html>
+  <!-- Week 3 -->
+  <div class="week" onclick="toggleWeek(this)">
+    <div class="week-header">
+      Week 3: Means of Transport <span>▶</span>
+    </div>
+    <div class="week-content">
+      <p>This week’s topic is <strong>Means of Transport</strong>. </p>
+
+      <!-- Your custom video embed -->
+      <div id="videoo_frame">
+        <div style="left: 0; width: 100%; height: 0; position: relative; padding-bottom: 56.25%;">
+          <figure style="left: 0; width: 100%; height: 0; position: relative; padding-bottom: 56.25%; margin: 0;">
+            <iframe src="https://videoo.org/v/embed/koKULu0u7wUsiuUuYKkNzHsQaWjwf"
+              scrolling="no"
+              style="border: 0; top: 0; left: 0; width: 100%; height: 100%; position: absolute; overflow:hidden; border-radius: 5px;"
+              allowfullscreen="1"
+              allow="clipboard-read;accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture">
+            </iframe>
+          </figure>
+        </div>
+      </div>
+
+      <!-- Lesson text under the video -->
+      <div class="lesson-text" id="lessonTransport">
+Means of Transport
+1. Can you ride a motorbike?
+Yes, I ride a bike
+I don't ride a bike because of the weather I love to drive a car
+
+2. Do you drive a car often?
+Yes, I drive a car often because I have to go to a job and sometimes I go to my friend's house or my relatives' house
+I don't drive at all. I prefer to use public transport because I like it
+
+3. Have you ever gotten a parking ticket?
+Yes, once I parked in the wrong place, it was a misunderstanding. I got a parking ticket, which I paid online
+I am very careful and I didn't have any parking ticket
+
+4. Are there speed limits in your country? If so, what is the average speed limit?
+The speed limit in my country is 30 miles in the UK it is 48 kilometers an hour or something like that
+
+5. Do you often use public transport?
+Yes, I use public transport because I have to go to work and I have to go shopping or go swimming
+No, I don't drive I don't use public transport I like to drive or sometimes I use a bicycle
+
+6. Have you ever been in a traffic accident?
+Yes, unfortunately once I had a minor accident although it was not my fault
+No, I have never been in an accident I'm a careful driver
+
+7. Have you ever been stopped for speeding?
+Yes, I was speeding I was going somewhere it was an emergency and I didn't realize that the speed limit was 30 I was going on 40 so I was stopped for speeding
+No, I tried to follow the speed limit for a reason I don't believe in speeding so I drive within the limits
+
+8. Have you ever missed your last train or bus home?
+Yes, once I was coming back from work and it was raining it was late at night and I missed my bus and train
+No, I don't miss my buses and trains because I am a very punctual person and I keep time and try to be early it's better to be early than late
+
+9. Have you ever ridden a horse?
+Yes, I have it's a beautiful experience and it's adorable
+I didn't ever ride a horse but I would love to
+
+10. How do you get to school?
+I drive to my school I take public transport which is a bus to school
+
+11. How many times have you traveled by airplane?
+I travel back home once or twice a year so quite a lot and sometimes I travel inside the UK and all of Europe and take planes so many times
+I don't like traveling a lot and especially I don't like traveling by air so I try to prefer to take the train but of course, when I have to go back to my country I have to take a plane
+
+12. Is parking a problem in your country?
+Our country is exactly like the UK where there is so much traffic and parking is a huge problem
+
+13. What kind of transport do you have in your country?
+I have trains, buses, taxis, and airplanes
+
+14. What do you think is the most dangerous form of transportation? Why?
+Motorbikes are the most dangerous form of transportation
+
+15. What do you think is the safest form of transportation? Why?
+The safest form of transportation is airplanes
+
+16. What do you usually do when riding a train or bus?
+I read books or I listen to music or I sit and relax and watch the beautiful scenery outside
+
+17. What is your favorite kind of car? Why?
+My favorite car is a Lamborghini
+I don't have any favorite cars
+
+18. Would you like to go on a cruise? Why or why not?
+I would like to go on a cruise because I have been on a boat to go to the Isle of Wight and it was a ferry and it was such a beautiful experience
+
+19. Do you sometimes take a taxi (cab)?
+Yes, when it is an emergency or if I have to reach somewhere urgently or quickly then I take a taxi
+
+20. How important do you think it is to use public transportation?
+It's important to use public transport because of the population factor as people are already worried about global warming so it's our responsibility to reduce the use of personal cars and motorbikes
+
+21. Do you think that governments should encourage public transportation more?
+Yes, I think the government should encourage more public transport by adding more and more facilities like good transportation covering every area, trams and tubes, and wi-fi so that people are attracted, and cheaper fares so that people are encouraged to travel by public transport
+
+22. Do you have good public transportation where you live?
+Yes, where I live public transportation is quite good there are very good links like buses and trains and tubes everything is just close to my house so I like it
+
+23. Is public transportation in your city too expensive?
+I don't think so, they are a little bit expensive but not that much
+
+24. Do you think that your city government maintains public transportation well?
+I think that my city government is very efficient and they maintain the transport very well. There is a bus service throughout the night and there is a tram station very close to my house where you can get a tram every 30 minutes so I'm happy with that
+
+25. Do you feel safe when you use public transportation?
+I feel safe because there are CCTV cameras here and you have the facility to call if there is a problem inside the trains and buses. There is a system where you can get in touch with the emergency services so I like that
+
+26. What kind of transportation do you use most often?
+I use public transport and buses most often
+      </div>
+
+      <!-- Download button -->
+      <div class="resources">
+        <button onclick="downloadLesson('lessonTransport','Means_of_Transport_Lesson.txt')">⬇ Download Lesson</button>
+      </div>
+    </div>
+  </div>
+  <!-- Week 4 -->
+  <div class="week" onclick="toggleWeek(this)">
+    <div class="week-header">
+      Week 4: Special Occasions <span>▶</span>
+    </div>
+    <div class="week-content">
+      <p>This week’s topic is <strong>Special Occasions</strong>.</p>
+
+      <!-- Your custom video embed -->
+      <div id="videoo_frame">
+        <div style="left: 0; width: 100%; height: 0; position: relative; padding-bottom: 56.25%;">
+          <figure style="left: 0; width: 100%; height: 0; position: relative; padding-bottom: 56.25%; margin: 0;">
+            <iframe src="https://videoo.org/v/embed/DsBdnZXn43EsikiOOOQnopdzh7Pza"
+              scrolling="no"
+              style="border: 0; top: 0; left: 0; width: 100%; height: 100%; position: absolute; overflow:hidden; border-radius: 5px;"
+              allowfullscreen="1"
+              allow="clipboard-read;accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture">
+            </iframe>
+          </figure>
+        </div>
+      </div>
+
+      <!-- Lesson text under the video -->
+      <div class="lesson-text" id="lessonOccasions">
+Special Occasions
+What Are Special Occasions?
+Birthday celebrations
+Wedding anniversaries
+Family gatherings
+Religious ceremonies
+Graduation ceremonies
+
+1. What is your favourite occasion?
+My special occasion is the celebration of my birthday or my children's birthday 
+
+2. What do you like most about special occasions?
+My child's birthday is the special thing about my child's birthday he or she is extremely excited and we are excited we decorate our house we buy many presents for him or her and we invite his or her friends to the party so we book sometimes special venue to celebrate 
+
+3. What do you usually do when there is a special occasion?
+We invite all the friends of my child and send them invitation cards or we just send them a text message and we book a venue
+
+4. What do you think is the most important thing in a celebration?
+Special occasions remind me of the beautiful memories or beautiful times that I have had before and it is just a reminder because of this busy routine we tend to forget we just break the routine and do things that give us happiness
+
+5. What don't you like to happen during a special occasion?
+I don't like to do anything that is disruptive, bad, and which is damaging to the spirit and the mood of the party
+
+6. What will you do to make people happy during a special occasion?
+We try to make them happy by providing them with extraordinary time, and quality food and I mean treating them with love, care, and compassion and trying to fulfill their needs so that they enjoy their time
+
+7. Where do you usually celebrate special family occasions?
+We celebrate family occasions sometimes at home but most of the time away from home outside 
+
+8. What gift would you like to receive on your birthday or holiday?
+I like to receive favorite things like books, good movies 
+
+9. How do you want to celebrate your next birthday?
+We are planning to go somewhere far where we can have two or three days together and we can have a nice time
+
+10. What is the happiest special occasion that you have experienced?
+The happiest special occasion is to celebrate our wedding anniversary in Venice was the most beautiful experience we had, it was such a beautiful place hotel, the food was brilliant, the weather was absolutely fine, and everything happened as we planned
+      </div>
+
+      <!-- Download button -->
+      <div class="resources">
+        <button onclick="downloadLesson('lessonOccasions','Special_Occasions_Lesson.txt')">⬇ Download Lesson</button>
+      </div>
+    </div>
+  </div
+  <!-- Week 5 -->
+  <div class="week" onclick="toggleWeek(this)">
+    <div class="week-header">
+      Week 5: Entertainment <span>▶</span>
+    </div>
+    <div class="week-content">
+      <p>This week’s topic is <strong>Entertainment</strong>. </p>
+
+      <!-- Your custom video embed -->
+      <div id="videoo_frame">
+        <div style="left: 0; width: 100%; height: 0; position: relative; padding-bottom: 56.25%;">
+          <figure style="left: 0; width: 100%; height: 0; position: relative; padding-bottom: 56.25%; margin: 0;">
+            <iframe src="https://videoo.org/v/embed/thZFMulrQeosiMlRViYcA9PtV9HCQ"
+              scrolling="no"
+              style="border: 0; top: 0; left: 0; width: 100%; height: 100%; position: absolute; overflow:hidden; border-radius: 5px;"
+              allowfullscreen="1"
+              allow="clipboard-read;accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture">
+            </iframe>
+          </figure>
+        </div>
+      </div>
+
+      <!-- Lesson text under the video -->
+      <div class="lesson-text" id="lessonEntertainment">
+Entertainment
+What is your favourite type of entertainment?
+My favourite type of entertainment is watching movies in the cinema or watching movies at home with my family
+
+Who is the most popular entertainer in your country?
+The most popular person in my country is Rowan Atkinson an actor and comedian best known for his sketch comedy show Mr Bean.  
+
+Are there lots of celebrities/famous people from your country?
+Many people are famous in the film industry, for example, Jason Statham and Daniel Craig  
+
+Do you have a favourite TV show?
+Yes, My favourite TV shows are Bridgerton and Vanity Fair
+No, I don't have a favourite TV show
+
+Do you have a favourite movie?
+Yes, my favourite is Titanic
+No, I don't have a favourite movie
+
+Do you have a favourite sport?
+Yes, my favourite sport is football
+No, I don't have a favourite sport
+
+Do you have a favourite musician or band?
+My favourite musician or band is Queen band
+No, I don't have a favourite musician or band
+
+Do you read for entertainment?
+I don't like reading for entertainment, I like to watch movies
+
+Describe a typical, fun weekend for you.
+We go to the cinema to watch a children's movie with our children  
+
+Can entertainment be educational?
+It should be entertainment as well as educational
+
+Do you think that actors / musicians / athletes make too much money?
+I think they make too much money, we can tell from their lifestyles, from the way they travel and the way they live
+
+Do you want to get into the entertainment industry?
+My dream is to become an actor
+
+Who is your favourite celebrity?
+My favorite celebrity is Tom Cruise
+
+Do you think that a kind of entertainment could be harmful or bad?
+I think that the element of violence in films and movies these days is not good because this is sending a very wrong message to our children I think this should be banned
+
+Do you think that people need entertainment?
+It is very important for changing the mood and to relax and to enjoy life
+      </div>
+
+      <!-- Download button -->
+      <div class="resources">
+        <button onclick="downloadLesson('lessonEntertainment','Entertainment_Lesson.txt')">⬇ Download Lesson</button>
+      </div>
+    </div>
+  </div>
+  <!-- Week 6 -->
+  <div class="week" onclick="toggleWeek(this)">
+    <div class="week-header">
+      Week 6: Recent Personal Experience <span>▶</span>
+    </div>
+    <div class="week-content">
+      <p>This week’s topic is <strong>Recent Personal Experience</strong>. 
+      </p>
+
+      <!-- Your custom video embed -->
+      <div id="videoo_frame">
+        <div style="left: 0; width: 100%; height: 0; position: relative; padding-bottom: 56.25%;">
+          <figure style="left: 0; width: 100%; height: 0; position: relative; padding-bottom: 56.25%; margin: 0;">
+            <iframe src="https://videoo.org/v/embed/7wHNzoe8Lh4siMNQY80JFcIoG1TIS"
+              scrolling="no"
+              style="border: 0; top: 0; left: 0; width: 100%; height: 100%; position: absolute; overflow:hidden; border-radius: 5px;"
+              allowfullscreen="1"
+              allow="clipboard-read;accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture">
+            </iframe>
+          </figure>
+        </div>
+      </div>
+
+      <!-- Lesson text under the video -->
+      <div class="lesson-text" id="lessonExperience">
+Recent Personal Experience
+
+Have you ever visited new places recently?
+Yes, recently I visited Scotland  
+I didn't visit anything but I am planning to go to Manchester
+
+Have you ever appreciated a sunset?
+Yes, I like the sunset I go with my family especially when the weather is nice in the evening and I see the sunset we sometimes take photos  
+No, I haven't seen or appreciated our sunset  
+
+Have you ever been a guest at a surprise party?
+Yes, I have been a guest at a surprise party  
+No, I haven't been a guest at a surprise party
+
+Have you ever been on TV?
+Yes, I have once been on TV and it was a program about the environment or global warming  
+No, I have never been on TV but I would love to go
+
+Have you ever been to a theatre?
+Yes, I have been to a theater many times there is a theater near my house in the town center and sometimes on the weekend we go to watch a movie or film  
+I don't like to go to the theater I like to watch films at home on TV with my family
+
+Have you ever changed your appearance a lot in a short time?
+Yes, I have changed my appearance a lot in the recent past and I like to try new styles and different types of outlook  
+I don't change my appearance a lot  
+
+Have you ever done something silly that you wish you had not done?
+I don't like to do silly things and I haven't done anything
+
+Have you ever driven a sports car?
+Yes, I have driven a sports car and it was such a great experience for me  
+No, I haven't driven a sports car but I would love to drive one day
+
+Have you ever eaten in a restaurant and realized you have no money with you?
+Yes, once we were in Italy and we were having dinner with family it was a very nice restaurant but unfortunately, I forgot my wallet in my hotel room and I didn't have money so I had to apologize and come back and pay the money  
+This never happened with me I'm very careful about this so even if my wallet is not with me I have the phone and I have the payment methods on my phone
+
+Have you ever eaten French or Italian food?
+Yes, I tried it once and it was such a brilliant food  
+I don't like to eat or try new foods I love my traditional food
+
+Have you ever forgotten your mother's birthday?
+Yes, I have sometimes forgotten because of my busy routine and I feel embarrassed  
+I never forget my mother's birthday I forget my birthday but I don't forget my mom's birthday
+
+Have you ever gone mountain climbing? Skiing? Surfing?
+Yes, once we went to the Alps and we went climbing  
+No, I went mountain climbing. Skiing, Surfing.
+
+Have you ever dreamt of a ghost being in your bedroom and then waking up and finding yourself looking around for the ghost?
+Once I was very tired and came home late and when during the middle of the night I realized that somebody else was in my room but it was just my imagination  
+No, I never dreamt of a ghost being in your bedroom
+
+Have you ever made cheesecake? Have you ever made Chinese food?
+Yes, I have made it but nobody was able to eat it  
+No, I never like to make new food and I don't like cooking at all
+
+Have you ever met a celebrity?
+Yes, I once met Angelina Jolie in London when she was here for a charity show  
+No, I haven't but my favorite celebrity is Angelina Jolie and I would to see her
+
+Have you ever played a joke on one of your teachers?
+Yes, I did this when I was in school but now I feel ashamed  
+No, I was a very good student and I respected my teachers and I never played a joke on any of my teachers
+
+Have you ever eaten something that you thought you wouldn't like, but found out that you liked it?
+Yes, I thought sushi was not a very interesting thing to eat but once I tried it with my friends, and was so brilliant I liked it  
+No, I don't experiment with anything like that
+      </div>
+
+      <!-- Download button -->
+      <div class="resources">
+        <button onclick="downloadLesson('lessonExperience','Recent_Personal_Experience_Lesson.txt')">⬇ Download Lesson</button>
+      </div>
+    </div>
+  </div>
+  <!-- Week 7: Music 1 -->
+  <div class="week" onclick="toggleWeek(this)">
+    <div class="week-header">
+      Week 7: Music 1 <span>▶</span>
+    </div>
+    <div class="week-content">
+      <p>This week’s topic is <strong>Music 1</strong>. </p>
+
+      <!-- Your custom video embed -->
+      <div id="videoo_frame">
+        <div style="left: 0; width: 100%; height: 0; position: relative; padding-bottom: 56.25%;">
+          <figure style="left: 0; width: 100%; height: 0; position: relative; padding-bottom: 56.25%; margin: 0;">
+            <iframe src="https://videoo.org/v/embed/m-eoymsiPncsi5-XH8d-m3uA5M56-"
+              scrolling="no"
+              style="border: 0; top: 0; left: 0; width: 100%; height: 100%; position: absolute; overflow:hidden; border-radius: 5px;"
+              allowfullscreen="1"
+              allow="clipboard-read;accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture">
+            </iframe>
+          </figure>
+        </div>
+      </div>
+
+      <!-- Lesson text under the video -->
+      <div class="lesson-text" id="lessonMusic1">
+Music
+Who are your favourite bands or artists?
+Yes, my favorite band is the Beatles and the Rolling Stones
+My favorite artist is Michael Jackson
+
+How often do you listen to music?
+I listen to music when I am on the bus or a train
+No, I don't listen to music when I'm traveling driving
+
+When was the last time you bought a song or album?
+The last time I bought a song was last week It was a song on iTunes or Play Store it was a beautiful song by Michael Jackson
+
+Do you usually buy albums online or CDs from the store?
+I buy albums online because that is easier and sometimes yes I do buy CDs from the store if I am in the town center
+
+What kind of music do you listen to when you want to dance?
+I like fast music sometimes I put on Michael Jackson's
+
+What kind of music do you listen to when you are sad?
+I listen to sad music and slow music when I am sad
+
+Is there a certain song or type of music that makes you active?
+Yes, when I am feeling lazy I just put on some pop music and because of the beats and the fast music I get active and I get motivated
+
+Do you think music is getting better or worse?
+I think it is getting worse because now most of the focus is on music but no poetry, so it is just a human cry just noise
+
+What music did your parents listen to?
+In the 80s or 70s, my parents used to listen to soft music slow music, or music full of lyrics and poetry but they would also listen to classical music or folk music
+
+How do you feel about your country's traditional music?
+My country's traditional music is very rich and we have music for almost all occasions if there is a religious festival we have music if there is a wedding we have a separate type of music for different festivals
+
+How is your country's traditional music different from other countries' traditional music?
+In my country, the music is in different languages as well here in the UK, I have just seen that most music is produced in the English language
+
+====
+
+1. What kind of music do you like? 
+I like Arabic pop music, like songs by Amr Diab and Nancy Ajram. Their hits are catchy and full of energy!
+
+2. How does music make you feel? 
+Music makes me feel happy and relaxed.
+
+3. Do you have a favorite singer or band? 
+My favorite singer is Kirk Franklin.
+
+4. When do you usually listen to music? 
+I usually listen to music in the morning and while driving.
+
+5. What do you like about gospel music? 
+I like gospel music because it's uplifting and has a strong message.
+      </div>
+
+      <!-- Download button -->
+      <div class="resources">
+        <button onclick="downloadLesson('lessonMusic1','Music1_Lesson.txt')">⬇ Download Lesson</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Week 7: Music 2 -->
+  <div class="week" onclick="toggleWeek(this)">
+    <div class="week-header">
+      Week 7: Music 2 <span>▶</span>
+    </div>
+    <div class="week-content">
+      <p>This week’s topic is <strong>Music 2</strong>. </p>
+
+      <!-- Your custom video embed -->
+      <div id="videoo_frame">
+        <div style="left: 0; width: 100%; height: 0; position: relative; padding-bottom: 56.25%;">
+          <figure style="left: 0; width: 100%; height: 0; position: relative; padding-bottom: 56.25%; margin: 0;">
+            <iframe src="https://videoo.org/v/embed/oTMz4BHpH4UsioCqZ5wmzo3xwnWpH"
+              scrolling="no"
+              style="border: 0; top: 0; left: 0; width: 100%; height: 100%; position: absolute; overflow:hidden; border-radius: 5px;"
+              allowfullscreen="1"
+              allow="clipboard-read;accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture">
+            </iframe>
+          </figure>
+        </div>
+      </div>
+
+      <!-- Lesson text under the video -->
+      <div class="lesson-text" id="lessonMusic2">
+Who is your favorite musician or band, and why do you like them?
+My favorite band is Coldplay because their music blends different genres, and their lyrics often carry a deep meaning that resonates with me.
+
+Can you describe the type of music you enjoy and how it makes you feel?
+I enjoy pop music because it’s upbeat and energetic, which always lifts my mood and makes me want to dance.
+
+Have you ever been to a live music concert? If so, what was the experience like?
+Yes, I attended a Coldplay concert last year. The atmosphere was electric, and the live performance was so powerful, it felt like a shared experience with everyone there.
+
+How do you think music affects our everyday lives or culture?
+Music is a universal language that brings people together, influences our emotions, and shapes cultural movements by reflecting societal changes.
+
+Have you ever learned to play a musical instrument? If yes, which one, and what was challenging or enjoyable about it?
+Yes, I learned to play the guitar. It was challenging to master the chords at first, but it was incredibly rewarding to be able to play my favorite songs.
+      </div>
+
+      <!-- Download button -->
+      <div class="resources">
+        <button onclick="downloadLesson('lessonMusic2','Music2_Lesson.txt')">⬇ Download Lesson</button>
+      </div>
+    </div>
+  </div>

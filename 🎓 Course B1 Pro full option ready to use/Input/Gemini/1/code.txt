@@ -1,0 +1,1825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course B1 - Secure Interactive English</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .page { display: none; }
+        .page.active { display: block; }
+        .emoji-btn { transition: transform 0.2s; cursor: pointer; }
+        .emoji-btn:hover { transform: scale(1.2); }
+        .card-hover { transition: all 0.3s; }
+        .card-hover:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+        .speaking { animation: pulse 0.8s ease-in-out infinite; border: 3px solid #4CAF50; }
+        @keyframes pulse { 
+            0%, 100% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.7); } 
+            50% { box-shadow: 0 0 0 10px rgba(76, 175, 80, 0); } 
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .lesson-card { animation: fadeIn 0.5s ease-out; }
+        .question { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); padding: 12px; border-radius: 8px; margin-bottom: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
+        .answer { background: linear-gradient(135deg, #d299c2 0%, #fef9d7 100%); padding: 12px; border-radius: 8px; margin-bottom: 12px; margin-left: 20px; cursor: pointer; transition: all 0.3s ease; }
+        .question:hover, .answer:hover { transform: translateX(5px); box-shadow: 0 3px 10px rgba(0,0,0,0.2); }
+        .video-container { position: relative; padding-bottom: 56.25%; height: 0; margin: 15px 0; }
+        .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 8px; }
+        .activity-log { max-height: 300px; overflow-y: auto; }
+        .activity-item { border-left: 3px solid #8b5cf6; padding-left: 12px; margin-bottom: 12px; }
+        .compact-chart { height: 180px !important; }
+        .focus-timer { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .streak-fire { animation: flame 1.5s ease-in-out infinite alternate; }
+        @keyframes flame { from { transform: scale(1); } to { transform: scale(1.1); } }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-purple-50 min-h-screen">
+    
+    <div id="loginPage" class="page active">
+        <div class="flex items-center justify-center h-screen p-4">
+            <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md card-hover">
+                <div class="text-center mb-8">
+                    <h1 class="text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                        🎓 Course B1 Pro
+                    </h1>
+                    <p class="text-gray-600 mt-2">Secure English Learning Platform 🔒</p>
+                </div>
+                
+                <form id="loginForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                        <input type="text" id="loginUsername" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" placeholder="Enter username" required autocomplete="username">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                        <input type="password" id="loginPassword" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" placeholder="••••••••" required autocomplete="current-password">
+                    </div>
+                    <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-purple-700">
+                        🚀 Login & Start Learning
+                    </button>
+                </form>
+                
+                <div class="mt-6 text-center">
+                    <p class="text-sm text-gray-500">🔐 Secure Access</p>
+                    <p class="text-xs text-gray-400 mt-1">Contact your teacher for credentials</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="dashboardPage" class="page">
+        <nav class="bg-white shadow-lg sticky top-0 z-40">
+            <div class="container mx-auto px-4 py-3">
+                <div class="flex justify-between items-center">
+                    <h1 class="text-2xl font-bold text-gray-800">🎓 Course B1 Pro</h1>
+                    <div class="flex items-center space-x-4">
+                        <button onclick="showPage('dashboardPage')" class="text-purple-600 font-medium">📊 Dashboard</button>
+                        <button onclick="showPage('lessonsPage')" class="text-gray-600 hover:text-purple-600 font-medium">📅 Weeks</button>
+                        <button onclick="showPage('profilePage')" class="text-gray-600 hover:text-purple-600 font-medium">👤 Profile</button>
+                        <button id="adminBtn" onclick="showPage('adminPage')" class="hidden text-gray-600 hover:text-purple-600 font-medium">🔧 Admin</button>
+                        <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">🚪 Logout</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container mx-auto px-4 py-8 max-w-7xl">
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8 card-hover">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div id="userEmoji" class="text-5xl cursor-pointer emoji-btn" onclick="changeEmoji()">👨‍🎓</div>
+                        <div>
+                            <h2 id="welcomeText" class="text-3xl font-bold text-gray-800">Welcome!</h2>
+                            <p class="text-gray-600" id="userRole">Student Account</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="flex items-center justify-end space-x-2 mb-2">
+                            <span id="streakCount" class="text-2xl font-bold text-orange-500">0</span>
+                            <span class="text-2xl streak-fire">🔥</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Day Streak</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white rounded-2xl shadow-lg p-6 card-hover">
+                    <h3 class="text-xl font-bold mb-4 flex items-center">
+                        <span class="mr-2">⏱️</span> Focus Timer
+                    </h3>
+                    <div class="text-center">
+                        <div id="timerDisplay" class="text-4xl font-bold text-purple-600 mb-4">25:00</div>
+                        <div class="flex justify-center space-x-2">
+                            <button id="startTimer" onclick="startFocusTimer()" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600">Start</button>
+                            <button id="pauseTimer" onclick="pauseFocusTimer()" class="bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600">Pause</button>
+                            <button id="resetTimer" onclick="resetFocusTimer()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">Reset</button>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-2" id="timerStatus">Ready to focus!</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-lg p-6 card-hover">
+                    <h3 class="text-xl font-bold mb-4 flex items-center">
+                        <span class="mr-2">🎯</span> Study Goals
+                    </h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <input type="checkbox" id="goal1" class="mr-3 h-5 w-5 text-purple-600" onchange="updateGoal('goal1')">
+                            <label for="goal1" class="text-gray-700">Complete 1 week this session</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="checkbox" id="goal2" class="mr-3 h-5 w-5 text-purple-600" onchange="updateGoal('goal2')">
+                            <label for="goal2" class="text-gray-700">Practice speaking for 10 minutes</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="checkbox" id="goal3" class="mr-3 h-5 w-5 text-purple-600" onchange="updateGoal('goal3')">
+                            <label for="goal3" class="text-gray-700">Review previous week</label>
+                        </div>
+                    </div>
+                    <button onclick="addCustomGoal()" class="w-full mt-4 bg-gray-100 text-gray-700 py-2 rounded-lg hover:bg-gray-200">+ Add Custom Goal</button>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-lg p-6 card-hover">
+                    <h3 class="text-xl font-bold mb-4 flex items-center">
+                        <span class="mr-2">📝</span> Weekly Study Plan
+                    </h3>
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center p-2 hover:bg-purple-50 rounded">
+                            <span>Monday</span>
+                            <span id="monProgress" class="text-sm text-gray-600">Not started</span>
+                        </div>
+                        <div class="flex justify-between items-center p-2 hover:bg-purple-50 rounded">
+                            <span>Tuesday</span>
+                            <span id="tueProgress" class="text-sm text-gray-600">Not started</span>
+                        </div>
+                        <div class="flex justify-between items-center p-2 hover:bg-purple-50 rounded">
+                            <span>Wednesday</span>
+                            <span id="wedProgress" class="text-sm text-gray-600">Not started</span>
+                        </div>
+                        <div class="flex justify-between items-center p-2 hover:bg-purple-50 rounded">
+                            <span>Thursday</span>
+                            <span id="thuProgress" class="text-sm text-gray-600">Not started</span>
+                        </div>
+                        <div class="flex justify-between items-center p-2 hover:bg-purple-50 rounded">
+                            <span>Friday</span>
+                            <span id="friProgress" class="text-sm text-gray-600">Not started</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-2xl shadow-lg p-6 text-white card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-blue-100">Total Weeks</p>
+                            <p id="statLessons" class="text-4xl font-bold">7</p>
+                        </div>
+                        <span class="text-5xl">📅</span>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-green-500 to-green-600 rounded-2xl shadow-lg p-6 text-white card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-green-100">Completed</p>
+                            <p id="statCompleted" class="text-4xl font-bold">0</p>
+                        </div>
+                        <span class="text-5xl">✅</span>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-purple-500 to-purple-600 rounded-2xl shadow-lg p-6 text-white card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-purple-100">Achievements</p>
+                            <p id="statAchievements" class="text-4xl font-bold">0</p>
+                        </div>
+                        <span class="text-5xl">🏆</span>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-orange-500 to-orange-600 rounded-2xl shadow-lg p-6 text-white card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-orange-100">Practice Time</p>
+                            <p id="statSpeaking" class="text-4xl font-bold">0m</p>
+                        </div>
+                        <span class="text-5xl">🎤</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg p-6 card-hover mb-8">
+                <h3 class="text-2xl font-bold mb-4 flex items-center">
+                    <span class="mr-2">📈</span> Weekly Progress
+                </h3>
+                <div class="compact-chart">
+                    <canvas id="progressChart"></canvas>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg p-6 mt-8 card-hover">
+                <h3 class="text-2xl font-bold mb-4 flex items-center">
+                    <span class="mr-2">⏰</span> Continue Learning
+                </h3>
+                <div id="recentLessons" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="lessonsPage" class="page">
+        <nav class="bg-white shadow-lg sticky top-0 z-40">
+            <div class="container mx-auto px-4 py-3">
+                <div class="flex justify-between items-center">
+                    <h1 class="text-2xl font-bold text-gray-800">🎓 Course B1 Pro</h1>
+                    <div class="flex items-center space-x-4">
+                        <button onclick="showPage('dashboardPage')" class="text-gray-600 hover:text-purple-600 font-medium">📊 Dashboard</button>
+                        <button onclick="showPage('lessonsPage')" class="text-purple-600 font-medium">📅 Weeks</button>
+                        <button onclick="showPage('profilePage')" class="text-gray-600 hover:text-purple-600 font-medium">👤 Profile</button>
+                        <button id="adminBtn2" onclick="showPage('adminPage')" class="hidden text-gray-600 hover:text-purple-600 font-medium">🔧 Admin</button>
+                        <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">🚪 Logout</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container mx-auto px-4 py-8 max-w-6xl">
+            <div id="allLessonsContainer" class="space-y-6"></div>
+        </div>
+    </div>
+
+    <div id="profilePage" class="page">
+        <nav class="bg-white shadow-lg sticky top-0 z-40">
+            <div class="container mx-auto px-4 py-3">
+                <div class="flex justify-between items-center">
+                    <h1 class="text-2xl font-bold text-gray-800">🎓 Course B1 Pro</h1>
+                    <div class="flex items-center space-x-4">
+                        <button onclick="showPage('dashboardPage')" class="text-gray-600 hover:text-purple-600 font-medium">📊 Dashboard</button>
+                        <button onclick="showPage('lessonsPage')" class="text-gray-600 hover:text-purple-600 font-medium">📅 Weeks</button>
+                        <button onclick="showPage('profilePage')" class="text-purple-600 font-medium">👤 Profile</button>
+                        <button id="adminBtn3" onclick="showPage('adminPage')" class="hidden text-gray-600 hover:text-purple-600 font-medium">🔧 Admin</button>
+                        <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">🚪 Logout</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container mx-auto px-4 py-8 max-w-4xl">
+            <div class="bg-white rounded-2xl shadow-lg p-8">
+                <h2 class="text-3xl font-bold mb-6 flex items-center">
+                    <span class="mr-3">👤</span> My Profile
+                </h2>
+                
+                <div class="text-center mb-8">
+                    <div id="profileEmoji" class="text-8xl mb-4 cursor-pointer emoji-btn" onclick="changeEmoji()">👨‍🎓</div>
+                    <button onclick="changeEmoji()" class="bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600">Change Avatar</button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label class="block font-medium text-gray-700 mb-2">Full Name</label>
+                        <input id="profileName" type="text" class="w-full p-3 border border-gray-300 rounded-lg bg-gray-50" readonly>
+                    </div>
+                    <div>
+                        <label class="block font-medium text-gray-700 mb-2">Username</label>
+                        <input id="profileUsername" type="text" class="w-full p-3 border border-gray-300 rounded-lg bg-gray-50" readonly>
+                    </div>
+                    <div>
+                        <label class="block font-medium text-gray-700 mb-2">Role</label>
+                        <input id="profileRole" type="text" class="w-full p-3 border border-gray-300 rounded-lg bg-gray-50" readonly>
+                    </div>
+                    <div>
+                        <label class="block font-medium text-gray-700 mb-2">Account Created</label>
+                        <input id="profileCreated" type="text" class="w-full p-3 border border-gray-300 rounded-lg bg-gray-50" readonly>
+                    </div>
+                </div>
+
+                <div id="certificateSection" class="mt-6 p-4 bg-gradient-to-r from-yellow-50 to-yellow-100 rounded-lg border-2 border-yellow-300 hidden">
+                    <h3 class="font-bold text-yellow-800 mb-4 flex items-center">
+                        <span class="mr-2">🏆</span> Course Completion Certificate
+                    </h3>
+                    <p class="text-yellow-700 mb-4">Congratulations! You've completed all 7 weeks of Course B1 Pro!</p>
+                    <button onclick="generateCertificate()" class="bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600 font-semibold">
+                        🎓 Download Certificate
+                    </button>
+                </div>
+
+                <div class="mt-6 p-4 bg-gray-50 rounded-lg">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-gray-800 flex items-center">
+                            <span class="mr-2">🔊</span> Sound
+                        </h3>
+                        <button onclick="toggleMute()" id="muteBtn" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">
+                            🔊 Sound On
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-6 p-4 bg-purple-50 rounded-lg">
+                    <h3 class="font-bold text-purple-800 mb-4 flex items-center">
+                        <span class="mr-2">🏆</span> Achievements
+                    </h3>
+                    <div id="userAchievements" class="flex flex-wrap gap-3"></div>
+                </div>
+
+                <div class="mt-6 p-4 bg-blue-50 rounded-lg">
+                    <h3 class="font-bold text-blue-800 mb-4 flex items-center">
+                        <span class="mr-2">📊</span> Statistics
+                    </h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                        <div>
+                            <p class="text-2xl font-bold text-blue-600" id="totalSpeakingTime">0m</p>
+                            <p class="text-sm text-gray-600">Practice Time</p>
+                        </div>
+                        <div>
+                            <p class="text-2xl font-bold text-blue-600" id="lessonsCompleted">0</p>
+                            <p class="text-sm text-gray-600">Weeks Done</p>
+                        </div>
+                        <div>
+                            <p class="text-2xl font-bold text-blue-600" id="currentStreak">0</p>
+                            <p class="text-sm text-gray-600">Day Streak</p>
+                        </div>
+                        <div>
+                            <p class="text-2xl font-bold text-blue-600" id="totalStudyTime">0h</p>
+                            <p class="text-sm text-gray-600">Study Time</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminPage" class="page">
+        <nav class="bg-white shadow-lg sticky top-0 z-40">
+            <div class="container mx-auto px-4 py-3">
+                <div class="flex justify-between items-center">
+                    <h1 class="text-2xl font-bold text-gray-800">🎓 Course B1 Pro</h1>
+                    <div class="flex items-center space-x-4">
+                        <button onclick="showPage('dashboardPage')" class="text-gray-600 hover:text-purple-600 font-medium">📊 Dashboard</button>
+                        <button onclick="showPage('lessonsPage')" class="text-gray-600 hover:text-purple-600 font-medium">📅 Weeks</button>
+                        <button onclick="showPage('profilePage')" class="text-gray-600 hover:text-purple-600 font-medium">👤 Profile</button>
+                        <button onclick="showPage('adminPage')" class="text-purple-600 font-medium">🔧 Admin</button>
+                        <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">🚪 Logout</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container mx-auto px-4 py-8 max-w-6xl">
+            <h2 class="text-3xl font-bold mb-6 flex items-center">
+                <span class="mr-3">🔧</span> Teacher Admin Panel
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white rounded-2xl shadow-lg p-6 card-hover">
+                    <h3 class="text-xl font-bold mb-2 flex items-center">
+                        <span class="mr-2">👥</span> Total Students
+                    </h3>
+                    <p id="totalStudents" class="text-3xl font-bold text-blue-600">0</p>
+                </div>
+                <div class="bg-white rounded-2xl shadow-lg p-6 card-hover">
+                    <h3 class="text-xl font-bold mb-2 flex items-center">
+                        <span class="mr-2">✅</span> Avg. Completion
+                    </h3>
+                    <p id="avgCompletion" class="text-3xl font-bold text-green-600">0%</p>
+                </div>
+                <div class="bg-white rounded-2xl shadow-lg p-6 card-hover">
+                    <h3 class="text-xl font-bold mb-2 flex items-center">
+                        <span class="mr-2">🎤</span> Total Practice
+                    </h3>
+                    <p id="totalSpeaking" class="text-3xl font-bold text-purple-600">0m</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+                <h3 class="text-xl font-bold mb-4 flex items-center">
+                    <span class="mr-2">➕</span> Create New Student Account
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <input type="text" id="newStudentName" placeholder="Student Full Name" class="p-3 border border-gray-300 rounded-lg">
+                    <input type="text" id="newStudentUsername" placeholder="Username (auto-generated)" class="p-3 border border-gray-300 rounded-lg bg-gray-50" readonly>
+                </div>
+                <div class="flex gap-4">
+                    <button onclick="generateUsername()" class="bg-blue-500 text-white px-6 py-3 rounded-lg hover:bg-blue-600 font-semibold">
+                        🔄 Generate Username
+                    </button>
+                    <button onclick="createStudentAccount()" class="bg-green-500 text-white px-6 py-3 rounded-lg hover:bg-green-600 font-semibold">
+                        ✅ Create Account
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+                <h3 class="text-xl font-bold mb-4 flex items-center">
+                    <span class="mr-2">📋</span> All Students
+                </h3>
+                <div id="studentsProgress" class="space-y-4"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h3 class="text-xl font-bold mb-4 flex items-center">
+                    <span class="mr-2">📊</span> Class Analytics
+                </h3>
+                <div id="detailedAnalytics" class="space-y-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="studentDetailModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl p-6 max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold">Student Activity Details</h3>
+                <button onclick="closeStudentDetail()" class="text-gray-500 hover:text-gray-700 text-2xl">×</button>
+            </div>
+            <div id="studentDetailContent"></div>
+            <button onclick="closeStudentDetail()" class="mt-6 w-full bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600">Close</button>
+        </div>
+    </div>
+
+    <div id="credentialsModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full">
+            <h3 class="text-2xl font-bold mb-4 text-center">🎉 Student Account Created!</h3>
+            <div class="bg-green-50 border-2 border-green-500 p-6 rounded-lg mb-6">
+                <p class="text-sm text-gray-600 mb-4">Share these credentials with your student:</p>
+                <div class="space-y-3">
+                    <div class="bg-white p-3 rounded">
+                        <p class="text-xs text-gray-500">Name</p>
+                        <p class="font-bold text-lg" id="newStudentName2"></p>
+                    </div>
+                    <div class="bg-white p-3 rounded">
+                        <p class="text-xs text-gray-500">Username</p>
+                        <p class="font-mono text-lg font-bold text-blue-600" id="newStudentUsername2"></p>
+                    </div>
+                    <div class="bg-white p-3 rounded">
+                        <p class="text-xs text-gray-500">Password</p>
+                        <p class="font-mono text-lg font-bold text-red-600" id="newStudentPassword"></p>
+                    </div>
+                </div>
+                <p class="text-xs text-orange-600 mt-4">⚠️ Save this! Password cannot be recovered.</p>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="downloadCredentials()" class="flex-1 bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600">⬇ Download</button>
+                <button onclick="copyCredentials()" class="flex-1 bg-purple-500 text-white py-2 rounded-lg hover:bg-purple-600">📋 Copy</button>
+                <button onclick="closeCredentialsModal()" class="flex-1 bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="emojiPickerModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-4 max-w-lg w-full max-h-96 overflow-y-auto">
+            <h3 class="text-xl font-bold mb-4">Choose Your Avatar</h3>
+            <div class="grid grid-cols-8 gap-2" id="emojiGrid"></div>
+            <button onclick="closeEmojiPicker()" class="mt-4 w-full bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        const TEACHER_CREDENTIALS = {
+            username: 'teacher',
+            password: 'TeachB1_2024!',
+            name: 'Salah Teacher',
+            role: 'TEACHER',
+            emoji: '👩‍🏫'
+        };
+        let DEMO_USERS = [];
+        const COMMON_EMOJIS = ['👨‍🎓', '👩‍🎓', '👦', '👧', '🧑‍🎓', '👨‍🏫', '👩‍🏫', '🧑‍🏫', '🤖', '🎨', '🎭', '🎬', '🎮', '🎯', '🏆', '⭐', '🌟', '✨', '🔥', '💪', '🧠', '📚', '✏️', '📊'];
+        let currentUser = null;
+        let userProgress = {};
+        let userActivity = {};
+        let userGoals = {};
+        let userStreaks = {};
+        let isMuted = false;
+        let synth = window.speechSynthesis;
+        let progressChartInstance = null;
+        let focusTimer = null;
+        let timerSeconds = 25 * 60; // 25 minutes
+        let isTimerRunning = false;
+
+        // Course data - Full content from all 7 weeks
+        function parseLessonContent(text) {
+            const lines = text.split('\n').filter(line => line.trim());
+            const content = [];
+            
+            for (let i = 0; i < lines.length; i += 2) {
+                const question = lines[i].trim();
+                const answer = lines[i + 1] ? lines[i + 1].trim() : '';
+                if (question && answer) {
+                    content.push({ question, answer });
+                }
+            }
+            return content;
+        }
+
+        const lessons = {
+            week1: {
+                title: 'Week 1: My Family',
+                icon: '👨‍👩‍👧‍👦',
+                video: 'https://videoo.org/v/embed/xwFAn23LQ10si9EWmOmNWDKrIR5cl',
+                content: parseLessonContent(`My husband
+My wife
+What is your husband's / wife's job?
+My wife's job is a nurse
+My wife's job is a housewife
+My husband's job is a teacher
+Does he/she do a full-time job or a part-time?
+Yes, she is doing a full-time
+She has a part-time job
+Is your husband/wife also from your country?
+Yes, my wife is from my own country
+She's not from my country she's from the UK
+Does your husband/wife help you with household chores?
+He helps me with household chores
+She helps me with household chores
+How long have you been married?
+We have been married for five years
+When did you get married?
+We got married on 25th of December 2007
+Is he/she caring?
+She's very caring she looks after me my children the whole family
+Do you have children?
+Yes, I have children
+How many children do you have?
+I have two children
+How old are they?
+One is 16, and one is 13
+What do your children like to do?
+My children like to play football
+What are the things that they don't like?
+My children don't like to eat pasta
+Do they like to play outside or prefer to stay at home with their gadgets?
+My children like to go out and play football
+My children love to play with their gadgets and they like to watch TV
+What kind of TV programmes do they like?
+My children would like to watch TV
+Do you live in a flat or a house?
+I live in a flat
+I live in a house
+How many bedrooms are there in your house?
+There are three bedrooms in my house
+Do you have a garden in your house / flat?
+Yes, I have a garden in my house
+What is your favourite part of your house / flat?
+My favourite part is my garden because I love to go out and spend some time in the garden
+Do you have your personal drive way?
+Yes, I have my personal drive way
+Do you clean your house regularly?
+Yes, we clean our house regularly once a week
+What can you see from your bedroom?
+I can see a playground from my bedroom
+I can see traffic lights from my bedroom
+What kind of activities do you enjoy doing with your family?
+We play football together
+We go on picnics together
+We sometimes go to the cinema to watch films
+Do you like to go for picnics often?
+Yes, I like to go for picnics and my children enjoy
+Do you often have parties at your home?
+Yes, we have parties at my home on special occasions for example birthdays or any religious festivals
+What is your best family travel destination?
+My best family travel destination is Scotland
+How often do you go out for dinners?
+We go out for dinners once a month
+Do you do Barbecues sometime?
+Yes, we do barbecues my children love barbecues
+How important are family activities in your view?
+Family activities are critical in my view because doing family activities whether It's a birthday party or whether It's a barbecue or a picnic relaxes It's not only good mentally, but physically as well
+What type of pet do you have?
+I have a cat
+I have a dog
+I have a parrot
+What breed is it?
+I have a German shepherd
+What is its name?
+Its name is Tom
+Is it friendly?
+Yes, It is very friendly
+Who looks after it the most?
+My children are looking after it most of the time and they take it for a walk as well
+Do you take it out often?
+My children take it out for a walk
+What does your pet like to do most?
+My pet likes to play with a ball with my children in the park
+How old is your pet?
+My pet is five years old`)
+            },
+            week2: {
+                title: 'Week 2: Festivals',
+                icon: '🎉',
+                video: 'https://videoo.org/v/embed/4bdhl9pMYbksipg0wKhbG5O4pN',
+                content: parseLessonContent(`What are some of the most popular festivals or celebrations in your country?
+My country's most popular festivals or celebrations are Eid, Christmas Eve, Holy Diwali, and Halloween
+When are they celebrated?
+Eid is celebrated after Ramadan the other one is two and a half months after the first Eid
+Are they religious festivals?
+Yes, some of them are religious for example Eid and Christmas and Easter are religious festivals
+Is attending a mosque Temple or Church on that day part of the celebration?
+Yes, on Eid the first thing the Muslims do is go to the Mosque in the morning and have a collective prayer and after that, they enjoy the whole day by engaging in different types of celebrations like eating different types of foods and going to their relatives' houses
+Are there special foods connected with the celebrations?
+Yes, there are special foods connected with celebrations for example people make rice, people make sweets, food, people make puddings, and other things
+Is gift-giving a part of these festivals?
+Yes, people exchange gifts or presents to small children and elderly people
+What are some of the things that are done at the festival or celebration?
+There are many things that people do on this festival for example they go to the mosque they go to the Church or they go to the Temple and after the prayer they come back they meet their relatives they eat nice food then they go for a collective celebration or a dance or some singing competition and then they have barbecues and exchange gifts after that they enjoy their time
+Do you enjoy these festivals?
+Yes, I do enjoy these festivals the best thing about this festival is that people forget about past grudges and grievances and they forgive each other they hug each other they exchange gifts which is very good and it's a kind of a very positive activity
+Do you decorate your house for the celebration?
+Muslims decorate their houses before Eid and put lights on Christians decorate their houses before Christmas or Easter Christmas tree and in the same way Hindus decorate their houses before Diwali
+Are there special songs associated with the celebration?
+There are special songs, hymns and religious songs
+Can you tell me about the wedding traditions in your country?
+Yes, the wedding traditions in our in my country are quite long they last for three or four days and many guests almost all the relatives are invited with children and all the whole families are invited they eat food they sing songs
+Describe the wedding you have been to or heard about
+We went to a wedding last year my cousin's wedding it was such a nice gathering of all of my friends and cousins were also invited so we had singing competitions we danced a lot we had beautiful dresses and we went to the banquet hall and ate some very nice food
+What gifts do you usually give to the bride or groom?
+Some people in my country give money envelopes obviously as a gift so that the bridegroom can buy whatever they like or some people bring flowers some people give different types of gifts like cakes
+Are there any traditional wedding dances or songs in your country?
+Yes, there are many traditional songs and dances in my country there are especially songs that are particular to this wedding tradition and they mentioned the love kindness and compassion between husband and wife between bridegroom and mate so these are quite nice beautiful songs
+Do you celebrate New Year's Eve in your country?
+Yes, we do celebrate New Year Eve in my country people go out people watch the fireworks
+How do you celebrate it?
+I go out and sometimes I take my children out as well if the weather is fine because you know it's really cold in December and we watch the fireworks sometimes we also buy fireworks and do it at home
+Do you enjoy going to festivals why or why not?
+Yes, I love to go to the festival it is a very good routine very good thing to break your routine and you meet new people you make friends and you meet your old friends' relatives and you enjoy your time`)
+            },
+            week3: {
+                title: 'Week 3: Means of Transport',
+                icon: '🚌',
+                video: 'https://videoo.org/v/embed/koKULu0u7wUsiuUuYKkNzHsQaWjwf',
+                content: parseLessonContent(`Can you ride a motorbike?
+Yes, I ride a bike
+I don't ride a bike because of the weather I love to drive a car
+Do you drive a car often?
+Yes, I drive a car often because I have to go to a job and sometimes I go to my friend's house or my relatives' house
+I don't drive at all. I prefer to use public transport because I like it
+Have you ever gotten a parking ticket?
+Yes, once I parked in the wrong place, it was a misunderstanding. I got a parking ticket, which I paid online
+I am very careful and I didn't have any parking ticket
+Are there speed limits in your country?
+If so, what is the average speed limit?
+The speed limit in my country is 30 miles in the UK it is 48 kilometers an hour or something like that
+Do you often use public transport?
+Yes, I use public transport because I have to go to work and I have to go shopping or go swimming
+No, I don't drive I don't use public transport I like to drive or sometimes I use a bicycle
+Have you ever been in a traffic accident?
+Yes, unfortunately once I had a minor accident although it was not my fault
+No, I have never been in an accident I'm a careful driver
+Have you ever been stopped for speeding?
+Yes, I was speeding I was going somewhere it was an emergency and I didn't realize that the speed limit was 30 I was going on 40 so I was stopped for speeding
+No, I tried to follow the speed limit for a reason I don't believe in speeding so I drive within the limits
+Have you ever missed your last train or bus home?
+Yes, once I was coming back from work and it was raining it was late at night and I missed my bus and train
+No, I don't miss my buses and trains because I am a very punctual person and I keep time and try to be early it's better to be early than late
+Have you ever ridden a horse?
+Yes, I have it's a beautiful experience and it's adorable
+I didn't ever ride a horse but I would love to
+How do you get to school?
+I drive to my school I take public transport which is a bus to school
+How many times have you traveled by airplane?
+I travel back home once or twice a year so quite a lot and sometimes I travel inside the UK and all of Europe and take planes so many times
+I don't like traveling a lot and especially I don't like traveling by air so I try to prefer to take the train but of course, when I have to go back to my country I have to take a plane
+Is parking a problem in your country?
+Our country is exactly like the UK where there is so much traffic and parking is a huge problem
+What kind of transport do you have in your country?
+I have trains, buses, taxis, and airplanes
+What do you think is the most dangerous form of transportation? Why?
+Motorbikes are the most dangerous form of transportation
+What do you think is the safest form of transportation? Why?
+The safest form of transportation is airplanes
+What do you usually do when riding a train or bus?
+I read books or I listen to music or I sit and relax and watch the beautiful scenery outside
+What is your favorite kind of car?
+Why?
+My favorite car is a Lamborghini
+I don't have any favorite cars
+Would you like to go on a cruise?
+Why or why not?
+I would like to go on a cruise because I have been on a boat to go to the Isle of Wight and it was a ferry and it was such a beautiful experience
+Do you sometimes take a taxi (cab)?
+Yes, when it is an emergency or if I have to reach somewhere urgently or quickly then I take a taxi
+How important do you think it is to use public transportation?
+It's important to use public transport because of the population factor as people are already worried about global warming so it's our responsibility to reduce the use of personal cars and motorbikes
+Do you think that governments should encourage public transportation more?
+Yes, I think the government should encourage more public transport by adding more and more facilities like good transportation covering every area, trams and tubes, and wi-fi so that people are attracted, and cheaper fares so that people are encouraged to travel by public transport
+Do you have good public transportation where you live?
+Yes, where I live public transportation is quite good there are very good links like buses and trains and tubes everything is just close to my house so I like it
+Is public transportation in your city too expensive?
+I don't think so, they are a little bit expensive but not that much
+Do you think that your city government maintains public transportation well?
+I think that my city government is very efficient and they maintain the transport very well.
+There is a bus service throughout the night and there is a tram station very close to my house where you can get a tram every 30 minutes so I'm happy with that
+Do you feel safe when you use public transportation?
+I feel safe because there are CCTV cameras here and you have the facility to call if there is a problem inside the trains and buses.
+There is a system where you can get in touch with the emergency services so I like that
+What kind of transportation do you use most often?
+I use public transport and buses most often`)
+            },
+            week4: {
+                title: 'Week 4: Special Occasions',
+                icon: '🎊',
+                video: 'https://videoo.org/v/embed/DsBdnZXn43EsikiOOOQnopdzh7Pza',
+                content: parseLessonContent(`What is your favourite occasion?
+My special occasion is the celebration of my birthday or my children's birthday
+What do you like most about special occasions?
+My child's birthday is the special thing about my child's birthday he or she is extremely excited and we are excited we decorate our house we buy many presents for him or her and we invite his or her friends to the party so we book sometimes special venue to celebrate
+What do you usually do when there is a special occasion?
+We invite all the friends of my child and send them invitation cards or we just send them a text message and we book a venue
+What do you think is the most important thing in a celebration?
+Special occasions remind me of the beautiful memories or beautiful times that I have had before and it is just a reminder because of this busy routine we tend to forget we just break the routine and do things that give us happiness
+What don't you like to happen during a special occasion?
+I don't like to do anything that is disruptive, bad, and which is damaging to the spirit and the mood of the party
+What will you do to make people happy during a special occasion?
+We try to make them happy by providing them with extraordinary time, and quality food and I mean treating them with love, care, and compassion and trying to fulfill their needs so that they enjoy their time
+Where do you usually celebrate special family occasions?
+We celebrate family occasions sometimes at home but most of the time away from home outside
+What gift would you like to receive on your birthday or holiday?
+I like to receive favorite things like books, good movies
+How do you want to celebrate your next birthday?
+We are planning to go somewhere far where we can have two or three days together and we can have a nice time
+What is the happiest special occasion that you have experienced?
+The happiest special occasion is to celebrate our wedding anniversary in Venice was the most beautiful experience we had, it was such a beautiful place hotel, the food was brilliant, the weather was absolutely fine, and everything happened as we planned`)
+            },
+            week5: {
+                title: 'Week 5: Entertainment',
+                icon: '🎬',
+                video: 'https://videoo.org/v/embed/thZFMulrQeosiMlRViYcA9PtV9HCQ',
+                content: parseLessonContent(`What is your favourite type of entertainment?
+My favourite type of entertainment is watching movies in the cinema or watching movies at home with my family
+Who is the most popular entertainer in your country?
+The most popular person in my country is Rowan Atkinson an actor and comedian best known for his sketch comedy show Mr Bean
+Are there lots of celebrities/famous people from your country?
+Many people are famous in the film industry, for example, Jason Statham and Daniel Craig
+Do you have a favourite TV show?
+Yes, My favourite TV shows are Bridgerton and Vanity Fair
+No, I don't have a favourite TV show
+Do you have a favourite movie?
+Yes, my favourite is Titanic
+No, I don't have a favourite movie
+Do you have a favourite sport?
+Yes, my favourite sport is football
+No, I don't have a favourite sport
+Do you have a favourite musician or band?
+My favourite musician or band is Queen band
+No, I don't have a favourite musician or band
+Do you read for entertainment?
+I don't like reading for entertainment, I like to watch movies
+Describe a typical, fun weekend for you
+We go to the cinema to watch a children's movie with our children
+Can entertainment be educational?
+It should be entertainment as well as educational
+Do you think that actors / musicians / athletes make too much money?
+I think they make too much money, we can tell from their lifestyles, from the way they travel and the way they live
+Do you want to get into the entertainment industry?
+My dream is to become an actor
+Who is your favourite celebrity?
+My favorite celebrity is Tom Cruise
+Do you think that a kind of entertainment could be harmful or bad?
+I think that the element of violence in films and movies these days is not good because this is sending a very wrong message to our children I think this should be banned
+Do you think that people need entertainment?
+It is very important for changing the mood and to relax and to enjoy life`)
+            },
+            week6: {
+                title: 'Week 6: Recent Personal Experience',
+                icon: '🎯',
+                video: 'https://videoo.org/v/embed/7wHNzoe8Lh4siMNQY80JFcIoG1TIS',
+                content: parseLessonContent(`Have you ever visited new places recently?
+Yes, recently I visited Scotland
+I didn't visit anything but I am planning to go to Manchester
+Have you ever appreciated a sunset?
+Yes, I like the sunset I go with my family especially when the weather is nice in the evening and I see the sunset we sometimes take photos
+No, I haven't seen or appreciated our sunset
+Have you ever been a guest at a surprise party?
+Yes, I have been a guest at a surprise party
+No, I haven't been a guest at a surprise party
+Have you ever been on TV?
+Yes, I have once been on TV and it was a program about the environment or global warming
+No, I have never been on TV but I would love to go
+Have you ever been to a theatre?
+Yes, I have been to a theater many times there is a theater near my house in the town center and sometimes on the weekend we go to watch a movie or film
+I don't like to go to the theater I like to watch films at home on TV with my family
+Have you ever changed your appearance a lot in a short time?
+Yes, I have changed my appearance a lot in the recent past and I like to try new styles and different types of outlook
+I don't change my appearance a lot
+Have you ever done something silly that you wish you had not done?
+I don't like to do silly things and I haven't done anything
+Have you ever driven a sports car?
+Yes, I have driven a sports car and it was such a great experience for me
+No, I haven't driven a sports car but I would love to drive one day
+Have you ever eaten in a restaurant and realized you have no money with you?
+Yes, once we were in Italy and we were having dinner with family it was a very nice restaurant but unfortunately, I forgot my wallet in my hotel room and I didn't have money so I had to apologize and come back and pay the money
+This never happened with me I'm very careful about this so even if my wallet is not with me I have the phone and I have the payment methods on my phone
+Have you ever eaten French or Italian food?
+Yes, I tried it once and it was such a brilliant food
+I don't like to eat or try new foods I love my traditional food
+Have you ever forgotten your mother's birthday?
+Yes, I have sometimes forgotten because of my busy routine and I feel embarrassed
+I never forget my mother's birthday I forget my birthday but I don't forget my mom's birthday
+Have you ever gone mountain climbing? Skiing? Surfing?
+Yes, once we went to the Alps and we went climbing
+No, I went mountain climbing. Skiing, Surfing
+Have you ever dreamt of a ghost being in your bedroom and then waking up and finding yourself looking around for the ghost?
+Once I was very tired and came home late and when during the middle of the night I realized that somebody else was in my room but it was just my imagination
+No, I never dreamt of a ghost being in your bedroom
+Have you ever made cheesecake? Have you ever made Chinese food?
+Yes, I have made it but nobody was able to eat it
+No, I never like to make new food and I don't like cooking at all
+Have you ever met a celebrity?
+Yes, I once met Angelina Jolie in London when she was here for a charity show
+No, I haven't but my favorite celebrity is Angelina Jolie and I would to see her
+Have you ever played a joke on one of your teachers?
+Yes, I did this when I was in school but now I feel ashamed
+No, I was a very good student and I respected my teachers and I never played a joke on any of my teachers
+Have you ever eaten something that you thought you wouldn't like, but found out that you liked it?
+Yes, I thought sushi was not a very interesting thing to eat but once I tried it with my friends, and was so brilliant I liked it
+No, I don't experiment with anything like that`)
+            },
+            week7: {
+                title: 'Week 7: Music',
+                icon: '🎵',
+                video: 'https://videoo.org/v/embed/m-eoymsiPncsi5-XH8d-m3uA5M56-',
+                content: parseLessonContent(`Who are your favourite bands or artists?
+Yes, my favorite band is the Beatles and the Rolling Stones
+My favorite artist is Michael Jackson
+How often do you listen to music?
+I listen to music when I am on the bus or a train
+No, I don't listen to music when I'm traveling driving
+When was the last time you bought a song or album?
+The last time I bought a song was last week It was a song on iTunes or Play Store it was a beautiful song by Michael Jackson
+Do you usually buy albums online or CDs from the store?
+I buy albums online because that is easier and sometimes yes I do buy CDs from the store if I am in the town center
+What kind of music do you listen to when you want to dance?
+I like fast music sometimes I put on Michael Jackson's
+What kind of music do you listen to when you are sad?
+I listen to sad music and slow music when I am sad
+Is there a certain song or type of music that makes you active?
+Yes, when I am feeling lazy I just put on some pop music and because of the beats and the fast music I get active and I get motivated
+Do you think music is getting better or worse?
+I think it is getting worse because now most of the focus is on music but no poetry, so it is just a human cry just noise
+What music did your parents listen to?
+In the 80s or 70s, my parents used to listen to soft music slow music, or music full of lyrics and poetry but they would also listen to classical music or folk music
+How do you feel about your country's traditional music?
+My country's traditional music is very rich and we have music for almost all occasions if there is a religious festival we have music if there is a wedding we have a separate type of music for different festivals
+How is your country's traditional music different from other countries' traditional music?
+In my country, the music is in different languages as well here in the UK, I have just seen that most music is produced in the English language
+What kind of music do you like?
+I like Arabic pop music, like songs by Amr Diab and Nancy Ajram.
+Their hits are catchy and full of energy
+How does music make you feel?
+Music makes me feel happy and relaxed
+Do you have a favorite singer or band?
+My favorite singer is Kirk Franklin
+When do you usually listen to music?
+I usually listen to music in the morning and while driving
+What do you like about gospel music?
+I like gospel music because it's uplifting and has a strong message
+Who is your favorite musician or band, and why do you like them?
+My favorite band is Coldplay because their music blends different genres, and their lyrics often carry a deep meaning that resonates with me
+Can you describe the type of music you enjoy and how it makes you feel?
+I enjoy pop music because it's upbeat and energetic, which always lifts my mood and makes me want to dance
+Have you ever been to a live music concert?
+If so, what was the experience like?
+Yes, I attended a Coldplay concert last year.
+The atmosphere was electric, and the live performance was so powerful, it felt like a shared experience with everyone there
+How do you think music affects our everyday lives or culture?
+Music is a universal language that brings people together, influences our emotions, and shapes cultural movements by reflecting societal changes
+Have you ever learned to play a musical instrument?
+If yes, which one, and what was challenging or enjoyable about it?
+Yes, I learned to play the guitar.
+It was challenging to master the chords at first, but it was incredibly rewarding to be able to play my favorite songs`)
+            }
+        };
+        // Load from localStorage
+        function loadFromStorage() {
+            try {
+                const savedUsers = localStorage.getItem('secureUsers');
+                if (savedUsers) DEMO_USERS = JSON.parse(savedUsers);
+                
+                const savedProgress = localStorage.getItem('secureProgress');
+                if (savedProgress) userProgress = JSON.parse(savedProgress);
+                
+                const savedActivity = localStorage.getItem('userActivity');
+                if (savedActivity) userActivity = JSON.parse(savedActivity);
+                
+                const savedMute = localStorage.getItem('isMuted');
+                if (savedMute) isMuted = JSON.parse(savedMute);
+                
+                const savedGoals = localStorage.getItem('userGoals');
+                if (savedGoals) userGoals = JSON.parse(savedGoals);
+                
+                const savedStreaks = localStorage.getItem('userStreaks');
+                if (savedStreaks) userStreaks = JSON.parse(savedStreaks);
+            } catch (e) {
+                console.error('Error loading storage:', e);
+            }
+        }
+
+        function saveProgress() {
+            try {
+                if (currentUser && userProgress[currentUser.id]) {
+                    userProgress[currentUser.id].lastActive = new Date().toISOString();
+                    localStorage.setItem('secureProgress', JSON.stringify(userProgress));
+                    localStorage.setItem('userGoals', JSON.stringify(userGoals));
+                    localStorage.setItem('userStreaks', JSON.stringify(userStreaks));
+                }
+            } catch (e) {
+                console.error('Error saving progress:', e);
+            }
+        }
+
+        function logActivity(action, details = {}) {
+            if (!currentUser) return;
+            try {
+                const userId = currentUser.id;
+                if (!userActivity[userId]) userActivity[userId] = [];
+                
+                userActivity[userId].push({
+                    timestamp: new Date().toISOString(),
+                    action: action,
+                    details: details
+                });
+                if (userActivity[userId].length > 100) {
+                    userActivity[userId] = userActivity[userId].slice(-100);
+                }
+                
+                localStorage.setItem('userActivity', JSON.stringify(userActivity));
+            } catch (e) {
+                console.error('Error logging activity:', e);
+            }
+        }
+
+        // Focus Timer Functions
+        function startFocusTimer() {
+            if (isTimerRunning) return;
+            isTimerRunning = true;
+            document.getElementById('timerStatus').textContent = 'Focusing... 🎯';
+            document.getElementById('startTimer').disabled = true;
+            focusTimer = setInterval(function() {
+                timerSeconds--;
+                updateTimerDisplay();
+                
+                if (timerSeconds <= 0) {
+                    completeFocusSession();
+                }
+            }, 1000);
+            logActivity('START_FOCUS_TIMER', { duration: timerSeconds });
+        }
+
+        function pauseFocusTimer() {
+            if (!isTimerRunning) return;
+            isTimerRunning = false;
+            clearInterval(focusTimer);
+            document.getElementById('timerStatus').textContent = 'Paused ⏸️';
+            document.getElementById('startTimer').disabled = false;
+            
+            logActivity('PAUSE_FOCUS_TIMER', { remaining: timerSeconds });
+        }
+
+        function resetFocusTimer() {
+            isTimerRunning = false;
+            clearInterval(focusTimer);
+            timerSeconds = 25 * 60;
+            updateTimerDisplay();
+            document.getElementById('timerStatus').textContent = 'Ready to focus!';
+            document.getElementById('startTimer').disabled = false;
+            
+            logActivity('RESET_FOCUS_TIMER');
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timerSeconds / 60);
+            const seconds = timerSeconds % 60;
+            document.getElementById('timerDisplay').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function completeFocusSession() {
+            isTimerRunning = false;
+            clearInterval(focusTimer);
+            document.getElementById('timerStatus').textContent = 'Session Complete! 🎉';
+            document.getElementById('startTimer').disabled = false;
+            
+            // Update study time
+            if (userProgress[currentUser.id]) {
+                userProgress[currentUser.id].studyTime = (userProgress[currentUser.id].studyTime || 0) + 25;
+                saveProgress();
+                loadDashboard();
+                loadProfile();
+            }
+            
+            // Check for achievement
+            checkAchievements();
+            logActivity('COMPLETE_FOCUS_SESSION', { duration: 25 });
+            alert('🎉 Great job! You completed a 25-minute focus session!');
+        }
+
+        // Study Goals Functions
+        function updateGoal(goalId) {
+            if (!currentUser) return;
+            const userId = currentUser.id;
+            if (!userGoals[userId]) userGoals[userId] = {};
+            
+            const isChecked = document.getElementById(goalId).checked;
+            userGoals[userId][goalId] = isChecked;
+            
+            saveProgress();
+            logActivity('UPDATE_GOAL', { goalId: goalId, completed: isChecked });
+        }
+
+        function addCustomGoal() {
+            const goalText = prompt('Enter your custom study goal:');
+            if (goalText && goalText.trim()) {
+                const goalId = 'custom_' + Date.now();
+                const goalsContainer = document.querySelector('#studyGoals .space-y-3');
+                
+                goalsContainer.innerHTML += `
+                    <div class="flex items-center">
+                        <input type="checkbox" id="${goalId}" class="mr-3 h-5 w-5 text-purple-600" onchange="updateGoal('${goalId}')">
+                        <label for="${goalId}" class="text-gray-700">${goalText}</label>
+                    </div>
+                `;
+                if (!userGoals[currentUser.id]) userGoals[currentUser.id] = {};
+                userGoals[currentUser.id][goalId] = false;
+                saveProgress();
+                
+                logActivity('ADD_CUSTOM_GOAL', { goalText: goalText });
+            }
+        }
+
+        // Streak Management
+        function updateStreak() {
+            if (!currentUser) return;
+            const userId = currentUser.id;
+            const today = new Date().toDateString();
+            
+            if (!userStreaks[userId]) {
+                userStreaks[userId] = {
+                    lastActive: today,
+                    currentStreak: 0,
+                    longestStreak: 0
+                };
+            }
+            
+            const lastActive = new Date(userStreaks[userId].lastActive);
+            const currentDate = new Date();
+            const diffTime = Math.abs(currentDate - lastActive);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            if (diffDays === 1) {
+                // Consecutive day
+                userStreaks[userId].currentStreak++;
+                userStreaks[userId].longestStreak = Math.max(
+                    userStreaks[userId].longestStreak, 
+                    userStreaks[userId].currentStreak
+                );
+            } else if (diffDays > 1) {
+                // Streak broken
+                userStreaks[userId].currentStreak = 1;
+            }
+            
+            userStreaks[userId].lastActive = today;
+            saveProgress();
+            
+            // Update UI
+            document.getElementById('streakCount').textContent = userStreaks[userId].currentStreak;
+            document.getElementById('currentStreak').textContent = userStreaks[userId].currentStreak;
+        }
+
+        // Certificate Generation
+        function generateCertificate() {
+            const studentName = currentUser.name;
+            const completionDate = new Date().toLocaleDateString();
+            const certificateId = `B1PRO-${currentUser.id.slice(-8).toUpperCase()}-${Date.now().toString(36).toUpperCase()}`;
+            
+            const certificateWindow = window.open('', '_blank');
+            certificateWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Certificate of Completion - Course B1 Pro</title>
+                    <script src="https://cdn.tailwindcss.com"><\/script>
+                    <style>
+                        @media print {
+                            body { -webkit-print-color-adjust: exact; }
+                            .no-print { display: none !important; }
+                        }
+                        .certificate-border {
+                            border: 20px solid transparent;
+                            border-image: linear-gradient(45deg, #8b5cf6, #3b82f6, #10b981);
+                            border-image-slice: 1;
+                        }
+                    </style>
+                </head>
+                <body class="bg-gray-100 flex items-center justify-center min-h-screen p-8">
+                    <div class="certificate-border bg-white p-12 rounded-lg shadow-2xl max-w-4xl w-full text-center">
+                        <div class="mb-8">
+                            <h1 class="text-5xl font-bold text-gray-800 mb-2">Certificate of Completion</h1>
+                            <div class="w-32 h-1 bg-gradient-to-r from-purple-500 to-blue-500 mx-auto mb-6"></div>
+                            <p class="text-xl text-gray-600">This certificate is proudly presented to</p>
+                        </div>
+                        
+                        <div class="my-12">
+                            <h2 class="text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-blue-600 mb-6">${studentName}</h2>
+                            <p class="text-xl text-gray-600 mb-4">for successfully completing the</p>
+                            <h3 class="text-4xl font-bold text-gray-800 mb-2">Course B1 Pro</h3>
+                            <p class="text-lg text-gray-600"></p>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-8 mt-12 mb-8">
+                            <div class="text-center">
+                                <p class="text-sm text-gray-500">Date of Completion</p>
+                                <p class="text-lg font-semibold text-gray-800">${completionDate}</p>
+                            </div>
+                            <div class="text-center">
+                                <p class="text-sm text-gray-500">Certificate ID</p>
+                                <p class="text-lg font-semibold text-gray-800">${certificateId}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between items-center mt-12">
+                            <div class="text-center">
+                                <div class="w-48 h-1 bg-gray-300 mx-auto mb-2"></div>
+                                <p class="text-sm text-gray-600">Salah Ayoob</p>
+                                <p class="text-xs text-gray-500">Course Instructor</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-4xl">🎓</div>
+                                <p class="text-sm text-gray-600">Course B1 Pro</p>
+                                <p class="text-xs text-gray-500"></p>
+                            </div>
+                            <div class="text-center">
+                                <div class="w-48 h-1 bg-gray-300 mx-auto mb-2"></div>
+                                <p class="text-sm text-gray-600">Completion Date</p>
+                                <p class="text-xs text-gray-500">${completionDate}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="no-print fixed bottom-8 left-1/2 transform -translate-x-1/2">
+                        <button onclick="window.print()" class="bg-blue-500 text-white px-6 py-3 rounded-lg shadow-lg hover:bg-blue-600">
+                            🖨️ Print Certificate
+                        </button>
+                    </div>
+                </body>
+                </html>
+            `);
+            certificateWindow.document.close();
+            logActivity('GENERATE_CERTIFICATE', { certificateId: certificateId });
+        }
+
+        // Authentication
+        function login(event) {
+            event.preventDefault();
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            
+            let user = null;
+            if (username === TEACHER_CREDENTIALS.username && password === TEACHER_CREDENTIALS.password) {
+                user = { ...TEACHER_CREDENTIALS, id: 'teacher_main' };
+            } else {
+                const foundUser = DEMO_USERS.find(u => u.username === username && u.password === password);
+                if (foundUser) user = { ...foundUser };
+            }
+            
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                if (!userProgress[currentUser.id]) {
+                    userProgress[currentUser.id] = {
+                        completedLessons: [],
+                        speakingTime: 0,
+                        studyTime: 0,
+                        achievements: [],
+                        lastActive: new Date().toISOString()
+                    };
+                }
+                
+                userProgress[currentUser.id].lastActive = new Date().toISOString();
+                saveProgress();
+                updateStreak();
+                logActivity('LOGIN', { username: user.username });
+                
+                showPage('dashboardPage');
+                loadDashboard();
+            } else {
+                alert('❌ Invalid credentials!');
+            }
+        }
+
+        function logout() {
+            if (currentUser) {
+                logActivity('LOGOUT', { username: currentUser.username });
+            }
+            saveProgress();
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            showPage('loginPage');
+            document.getElementById('loginForm').reset();
+        }
+
+        // Page navigation
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            
+            if (pageId !== 'loginPage' && currentUser) {
+                if (currentUser.role === 'TEACHER') {
+                    document.querySelectorAll('[id^=adminBtn]').forEach(btn => btn.classList.remove('hidden'));
+                }
+                
+                if (pageId === 'lessonsPage') loadLessons();
+                if (pageId === 'profilePage') loadProfile();
+                if (pageId === 'adminPage' && currentUser.role === 'TEACHER') loadAdmin();
+            }
+        }
+
+        // Dashboard
+        function loadDashboard() {
+            if (!currentUser || !userProgress[currentUser.id]) return;
+            const progress = userProgress[currentUser.id];
+            
+            document.getElementById('userEmoji').textContent = currentUser.emoji;
+            document.getElementById('welcomeText').textContent = `Welcome, ${currentUser.name.split(' ')[0]}! 👋`;
+            document.getElementById('userRole').textContent = currentUser.role === 'TEACHER' ?
+            'Teacher Account 👩‍🏫' : 'Student Account 👨‍🎓';
+            
+            const completed = progress.completedLessons.length;
+            const achievements = progress.achievements.length;
+            const speakingMinutes = Math.floor(progress.speakingTime / 60);
+            const studyHours = Math.floor((progress.studyTime || 0) / 60);
+            
+            document.getElementById('statLessons').textContent = Object.keys(lessons).length;
+            document.getElementById('statCompleted').textContent = completed;
+            document.getElementById('statAchievements').textContent = achievements;
+            document.getElementById('statSpeaking').textContent = speakingMinutes + 'm';
+            
+            // Update streak display
+            updateStreak();
+            const recentContainer = document.getElementById('recentLessons');
+            const recentLessons = progress.completedLessons.slice(-3).map(id => lessons[id]).filter(Boolean);
+            if (recentLessons.length === 0) {
+                recentContainer.innerHTML = '<p class="text-gray-500 col-span-3">Start your first week!</p>';
+            } else {
+                recentContainer.innerHTML = recentLessons.map(l => `
+                    <div class="bg-purple-50 rounded-lg p-4 border-l-4 border-purple-500">
+                        <h4 class="font-semibold text-gray-800">${l.icon} ${l.title}</h4>
+                        <p class="text-sm text-gray-600">Completed ✅</p>
+                    </div>
+                `).join('');
+            }
+            
+            // Update weekly study plan
+            updateWeeklyStudyPlan();
+            if (progressChartInstance) progressChartInstance.destroy();
+            
+            const ctx = document.getElementById('progressChart').getContext('2d');
+            progressChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(lessons).map(key => lessons[key].title.split(':')[1]?.trim() || lessons[key].title),
+                    datasets: [{
+                        label: 'Completion Status',
+                        data: Object.keys(lessons).map(key => progress.completedLessons.includes(key) ? 100 : 0),
+                        backgroundColor: Object.keys(lessons).map(key => 
+                            progress.completedLessons.includes(key) ? '#10b981' : '#e5e7eb'
+                        ),
+                        borderColor: Object.keys(lessons).map(key => 
+                            progress.completedLessons.includes(key) ? '#059669' : '#9ca3af'
+                        ),
+                        borderWidth: 2,
+                        borderRadius: 8,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { 
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.y === 100 ? 'Completed' : 'Not Started';
+                                }
+                            }
+                        }
+                    },
+                    scales: { 
+                        y: { 
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                maxRotation: 45,
+                                minRotation: 45
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateWeeklyStudyPlan() {
+            const days = ['mon', 'tue', 'wed', 'thu', 'fri'];
+            const today = new Date().getDay(); // 0 = Sunday, 1 = Monday, etc.
+            
+            days.forEach((day, index) => {
+                const element = document.getElementById(`${day}Progress`);
+                if (element) {
+                    // Simple logic: mark current and previous days as completed for demo
+                    if (index + 1 < today) {
+                        element.textContent = 'Completed ✅';
+                        element.className = 'text-sm text-green-600 font-medium';
+                    } else if (index + 1 === today) {
+                        element.textContent = 'In Progress 🎯';
+                        element.className = 'text-sm text-blue-600 font-medium';
+                    } else {
+                        element.textContent = 'Not Started';
+                        element.className = 'text-sm text-gray-600';
+                    }
+                }
+            });
+        }
+
+        // Lessons
+        function loadLessons() {
+            const container = document.getElementById('allLessonsContainer');
+            const progress = userProgress[currentUser.id] || { completedLessons: [] };
+            
+            container.innerHTML = Object.keys(lessons).map(key => {
+                const lesson = lessons[key];
+                const isCompleted = progress.completedLessons.includes(key);
+                
+                return `
+                    <div class="lesson-card bg-white rounded-2xl shadow-lg p-6 card-hover ${isCompleted ? 'border-2 border-green-500' : ''}">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-4xl">${lesson.icon}</span>
+                                <div>
+                                    <h3 class="text-2xl font-bold text-gray-800">${lesson.title}</h3>
+                                    <p class="text-sm text-gray-600">${lesson.content.length} conversation pairs</p>
+                                </div>
+                            </div>
+                            <div class="flex space-x-2">
+                                ${isCompleted ? '<span class="text-green-500 text-2xl">✅</span>' : '<span class="text-gray-300 text-2xl">⏳</span>'}
+                                <button onclick="toggleLesson('${key}')" class="bg-blue-500 text-white px-3 py-1 rounded-lg hover:bg-blue-600">${isCompleted ? 'Review' : 'Start'}</button>
+                            </div>
+                        </div>
+                        <div id="lesson-${key}" class="hidden space-y-4 border-t pt-4">
+                            <div class="video-container">
+                                <iframe src="${lesson.video}" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+                            </div>
+                            ${lesson.content.map((item, idx) => `
+                                <div class="question" onclick="speakText(\`${item.question.replace(/`/g, '\\`')}\`, this)">
+                                    ❓ ${item.question}
+                                </div>
+                                <div class="answer" onclick="speakText(\`${item.answer.replace(/`/g, '\\`')}\`, this)">
+                                    💬 ${item.answer}
+                                </div>
+                            `).join('')}
+                            <button onclick="completeLesson('${key}')" class="mt-4 bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 w-full">Mark as Completed ✅</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleLesson(lessonId) {
+            const content = document.getElementById(`lesson-${lessonId}`);
+            const isHidden = content.classList.contains('hidden');
+            content.classList.toggle('hidden');
+            
+            if (isHidden) {
+                logActivity('OPEN_LESSON', { lessonId: lessonId, lessonTitle: lessons[lessonId].title });
+            }
+        }
+
+        function speakText(text, element) {
+            if (!text || isMuted) return;
+            synth.cancel();
+            document.querySelectorAll('.speaking').forEach(el => el.classList.remove('speaking'));
+            element.classList.add('speaking');
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 1;
+            utterance.pitch = 1;
+            utterance.volume = 1;
+            
+            const startTime = Date.now();
+            utterance.onend = function() {
+                element.classList.remove('speaking');
+                const duration = Math.floor((Date.now() - startTime) / 1000);
+                if (userProgress[currentUser.id]) {
+                    userProgress[currentUser.id].speakingTime += duration;
+                    saveProgress();
+                }
+                logActivity('SPEAK_TEXT', { textLength: text.length, duration: duration });
+            };
+            
+            synth.speak(utterance);
+        }
+
+        function completeLesson(lessonId) {
+            const progress = userProgress[currentUser.id];
+            if (!progress.completedLessons.includes(lessonId)) {
+                progress.completedLessons.push(lessonId);
+                checkAchievements();
+                saveProgress();
+                loadLessons();
+                loadDashboard();
+                loadProfile();
+                logActivity('COMPLETE_LESSON', { lessonId: lessonId, lessonTitle: lessons[lessonId].title });
+                alert('🎉 Week completed! Great job!');
+            }
+        }
+
+        // Profile
+        function loadProfile() {
+            document.getElementById('profileEmoji').textContent = currentUser.emoji;
+            document.getElementById('profileName').value = currentUser.name;
+            document.getElementById('profileUsername').value = currentUser.username;
+            document.getElementById('profileRole').value = currentUser.role;
+            document.getElementById('profileCreated').value = currentUser.created || 'N/A';
+            
+            updateMuteButton();
+            
+            const progress = userProgress[currentUser.id];
+            // Show certificate section if all lessons completed
+            const certificateSection = document.getElementById('certificateSection');
+            if (progress.completedLessons.length >= 7) {
+                certificateSection.classList.remove('hidden');
+            } else {
+                certificateSection.classList.add('hidden');
+            }
+            
+            const achievementsContainer = document.getElementById('userAchievements');
+            if (progress.achievements.length === 0) {
+                achievementsContainer.innerHTML = '<p class="text-gray-500">Complete weeks to earn achievements!</p>';
+            } else {
+                achievementsContainer.innerHTML = progress.achievements.map(a => {
+                    const emojis = { 
+                        'First Week': '🎯', 
+                        '3 Weeks': '⭐', 
+                        '5 Weeks': '🌟', 
+                        'Halfway': '🏆', 
+                        'All Weeks': '👑', 
+                        'Speaking Pro': '🎤',
+                        'Study Champion': '📚',
+                        'Focus Master': '⏱️'
+                    };
+                    return `<span class="text-3xl emoji-btn" title="${a}">${emojis[a] || '🏅'}</span>`;
+                }).join('');
+            }
+            
+            document.getElementById('totalSpeakingTime').textContent = Math.floor(progress.speakingTime / 60) + 'm';
+            document.getElementById('lessonsCompleted').textContent = progress.completedLessons.length;
+            document.getElementById('totalStudyTime').textContent = Math.floor((progress.studyTime || 0) / 60) + 'h';
+            // Load study goals
+            loadStudyGoals();
+        }
+
+        function loadStudyGoals() {
+            const userId = currentUser.id;
+            if (userGoals[userId]) {
+                Object.keys(userGoals[userId]).forEach(goalId => {
+                    const checkbox = document.getElementById(goalId);
+                    if (checkbox) {
+                        checkbox.checked = userGoals[userId][goalId];
+                    }
+                });
+            }
+        }
+
+        function checkAchievements() {
+            const progress = userProgress[currentUser.id];
+            const completed = progress.completedLessons.length;
+            const newAchievements = [];
+            
+            if (completed >= 1 && !progress.achievements.includes('First Week')) newAchievements.push('First Week');
+            if (completed >= 3 && !progress.achievements.includes('3 Weeks')) newAchievements.push('3 Weeks');
+            if (completed >= 4 && !progress.achievements.includes('Halfway')) newAchievements.push('Halfway');
+            if (completed >= 5 && !progress.achievements.includes('5 Weeks')) newAchievements.push('5 Weeks');
+            if (completed >= 7 && !progress.achievements.includes('All Weeks')) newAchievements.push('All Weeks');
+            if (progress.speakingTime >= 600 && !progress.achievements.includes('Speaking Pro')) newAchievements.push('Speaking Pro');
+            if ((progress.studyTime || 0) >= 300 && !progress.achievements.includes('Study Champion')) newAchievements.push('Study Champion');
+            if ((progress.studyTime || 0) >= 600 && !progress.achievements.includes('Focus Master')) newAchievements.push('Focus Master');
+            if (newAchievements.length > 0) {
+                progress.achievements.push(...newAchievements);
+                logActivity('EARN_ACHIEVEMENT', { achievements: newAchievements });
+                alert(`🏆 New Achievement: ${newAchievements.join(', ')}`);
+            }
+        }
+
+        // === RESTORED ADMIN FUNCTIONS ===
+        function loadAdmin() {
+            document.getElementById('totalStudents').textContent = DEMO_USERS.length;
+            
+            let totalLessons = 0;
+            let totalSpeaking = 0;
+            DEMO_USERS.forEach(u => {
+                if (userProgress[u.id]) {
+                    totalLessons += userProgress[u.id].completedLessons.length;
+                    totalSpeaking += userProgress[u.id].speakingTime;
+                }
+            });
+            
+            const avgCompletion = DEMO_USERS.length ? Math.round((totalLessons / (DEMO_USERS.length * 7)) * 100) : 0;
+            document.getElementById('avgCompletion').textContent = avgCompletion + '%';
+            document.getElementById('totalSpeaking').textContent = Math.floor(totalSpeaking / 60) + 'm';
+            
+            // Student list
+            const list = document.getElementById('studentsProgress');
+            if (DEMO_USERS.length === 0) {
+                list.innerHTML = '<p class="text-gray-500">No students created yet.</p>';
+            } else {
+                list.innerHTML = DEMO_USERS.map(u => {
+                    const prog = userProgress[u.id] || { completedLessons: [], speakingTime: 0 };
+                    const percent = Math.round((prog.completedLessons.length / 7) * 100);
+                    return `
+                        <div class="bg-gray-50 p-4 rounded-lg flex justify-between items-center">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-2xl">${u.emoji}</span>
+                                <div>
+                                    <p class="font-bold">${u.name}</p>
+                                    <p class="text-sm text-gray-500">@${u.username}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-4">
+                                <div class="text-right">
+                                    <p class="font-bold text-blue-600">${percent}%</p>
+                                    <p class="text-xs text-gray-500">Progress</p>
+                                </div>
+                                <button onclick="viewStudentDetail('${u.id}')" class="text-gray-500 hover:text-blue-600">👁️ View</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function generateUsername() {
+            const name = document.getElementById('newStudentName').value.trim();
+            if (!name) {
+                alert('Please enter a name first!');
+                return;
+            }
+            const cleanName = name.split(' ')[0].toLowerCase().replace(/[^a-z0-9]/g, '');
+            const randomNum = Math.floor(Math.random() * 1000);
+            document.getElementById('newStudentUsername').value = `${cleanName}${randomNum}`;
+        }
+
+        function createStudentAccount() {
+            const name = document.getElementById('newStudentName').value.trim();
+            const username = document.getElementById('newStudentUsername').value.trim();
+            
+            if (!name || !username) {
+                alert('Please fill in all fields');
+                return;
+            }
+            
+            if (DEMO_USERS.some(u => u.username === username)) {
+                alert('Username already taken! Please generate a new one.');
+                return;
+            }
+            
+            // Generate secure random password
+            const password = Math.random().toString(36).slice(-8);
+            
+            const newUser = {
+                id: 'student_' + Date.now(),
+                name: name,
+                username: username,
+                password: password,
+                role: 'STUDENT',
+                emoji: COMMON_EMOJIS[Math.floor(Math.random() * COMMON_EMOJIS.length)],
+                created: new Date().toISOString().split('T')[0]
+            };
+            
+            DEMO_USERS.push(newUser);
+            localStorage.setItem('secureUsers', JSON.stringify(DEMO_USERS));
+            
+            // Initialize progress
+            userProgress[newUser.id] = {
+                completedLessons: [],
+                speakingTime: 0,
+                studyTime: 0,
+                achievements: [],
+                lastActive: new Date().toISOString()
+            };
+            saveProgress();
+            
+            // Show Credentials Modal
+            document.getElementById('newStudentName2').textContent = newUser.name;
+            document.getElementById('newStudentUsername2').textContent = newUser.username;
+            document.getElementById('newStudentPassword').textContent = newUser.password;
+            document.getElementById('credentialsModal').classList.remove('hidden');
+            document.getElementById('credentialsModal').classList.add('flex');
+            
+            // Clear inputs
+            document.getElementById('newStudentName').value = '';
+            document.getElementById('newStudentUsername').value = '';
+            
+            loadAdmin();
+        }
+
+        function closeCredentialsModal() {
+            document.getElementById('credentialsModal').classList.add('hidden');
+            document.getElementById('credentialsModal').classList.remove('flex');
+        }
+        
+        function copyCredentials() {
+            const name = document.getElementById('newStudentName2').textContent;
+            const user = document.getElementById('newStudentUsername2').textContent;
+            const pass = document.getElementById('newStudentPassword').textContent;
+            
+            const text = `Course B1 Login Details:\nName: ${name}\nUsername: ${user}\nPassword: ${pass}\n\nKeep this safe!`;
+            navigator.clipboard.writeText(text).then(() => alert('Copied to clipboard!'));
+        }
+        
+        function downloadCredentials() {
+            const name = document.getElementById('newStudentName2').textContent;
+            const user = document.getElementById('newStudentUsername2').textContent;
+            const pass = document.getElementById('newStudentPassword').textContent;
+            
+            const text = `Course B1 Login Details:\nName: ${name}\nUsername: ${user}\nPassword: ${pass}\n\nKeep this safe!`;
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${name.replace(/\s+/g, '_')}_credentials.txt`;
+            a.click();
+        }
+
+        function viewStudentDetail(userId) {
+            const user = DEMO_USERS.find(u => u.id === userId);
+            if (!user) return;
+            
+            const modal = document.getElementById('studentDetailModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            const activity = userActivity[userId] || [];
+            const content = document.getElementById('studentDetailContent');
+            
+            if (activity.length === 0) {
+                content.innerHTML = '<p>No activity recorded yet.</p>';
+            } else {
+                content.innerHTML = `<div class="activity-log">` + activity.slice().reverse().map(log => `
+                    <div class="activity-item">
+                        <p class="text-xs text-gray-500">${new Date(log.timestamp).toLocaleString()}</p>
+                        <p class="font-bold text-purple-600">${log.action}</p>
+                        <p class="text-sm text-gray-600">${JSON.stringify(log.details)}</p>
+                    </div>
+                `).join('') + `</div>`;
+            }
+        }
+
+        function closeStudentDetail() {
+            const modal = document.getElementById('studentDetailModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Mute functionality
+        function toggleMute() {
+            isMuted = !isMuted;
+            localStorage.setItem('isMuted', JSON.stringify(isMuted));
+            updateMuteButton();
+            
+            if (isMuted) {
+                synth.cancel();
+                document.querySelectorAll('.speaking').forEach(el => el.classList.remove('speaking'));
+            }
+            
+            logActivity('TOGGLE_MUTE', { muted: isMuted });
+        }
+
+        function updateMuteButton() {
+            const btn = document.getElementById('muteBtn');
+            if (btn) {
+                if (isMuted) {
+                    btn.textContent = '🔇 Muted';
+                    btn.className = 'bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600';
+                } else {
+                    btn.textContent = '🔊 Sound On';
+                    btn.className = 'bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600';
+                }
+            }
+        }
+
+        // Emoji picker
+        function changeEmoji() {
+            const modal = document.getElementById('emojiPickerModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            const grid = document.getElementById('emojiGrid');
+            grid.innerHTML = COMMON_EMOJIS.map(e => 
+                `<button class="text-4xl p-2 hover:bg-gray-100 rounded-lg transition-all" onclick="selectEmoji('${e}')">${e}</button>`
+            ).join('');
+        }
+
+        function selectEmoji(emoji) {
+            currentUser.emoji = emoji;
+            if (currentUser.role === 'STUDENT') {
+                const userIndex = DEMO_USERS.findIndex(u => u.id === currentUser.id);
+                if (userIndex !== -1) {
+                    DEMO_USERS[userIndex].emoji = emoji;
+                    localStorage.setItem('secureUsers', JSON.stringify(DEMO_USERS));
+                }
+            }
+            
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            closeEmojiPicker();
+            
+            document.querySelectorAll('#userEmoji, #profileEmoji').forEach(el => el.textContent = emoji);
+            
+            logActivity('CHANGE_EMOJI', { emoji: emoji });
+        }
+
+        function closeEmojiPicker() {
+            const modal = document.getElementById('emojiPickerModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFromStorage();
+            
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                try {
+                    currentUser = JSON.parse(savedUser);
+                    
+                    if (!userProgress[currentUser.id]) {
+                        userProgress[currentUser.id] = {
+                            completedLessons: [],
+                            speakingTime: 0,
+                            studyTime: 0,
+                            achievements: [],
+                            lastActive: new Date().toISOString()
+                        };
+                    }
+                    
+                    showPage('dashboardPage');
+                    loadDashboard();
+                } catch (e) {
+                    console.error('Error loading user:', e);
+                    localStorage.removeItem('currentUser');
+                }
+            }
+            
+            document.getElementById('loginForm').addEventListener('submit', login);
+            document.addEventListener('keydown', function(e) {
+                if (e.ctrlKey && e.key === 's') {
+                    e.preventDefault();
+                    synth.cancel();
+                    document.querySelectorAll('.speaking').forEach(el => el.classList.remove('speaking'));
+                }
+                if (e.key === 'Escape') {
+                    closeEmojiPicker();
+                    closeCredentialsModal();
+                    closeStudentDetail();
+                }
+            });
+
+            setInterval(saveProgress, 30000);
+            if (!savedUser) {
+                setTimeout(() => {
+                    alert(`🎓 Welcome to Course B1 Pro - Secure Edition!
+
+🔐 TEACHER LOGIN:
+Username: teacher
+Password: TeachB1_2024!
+
+📋 FEATURES:
+✅ Secure student account creation
+✅ Activity tracking & analytics
+✅ Progress monitoring
+✅ Detailed student reports
+
+Happy Teaching! 👩‍🏫`);
+                }, 1000);
+            }
+            
+            updateMuteButton();
+            updateTimerDisplay();
+        });
+
+        window.addEventListener('error', function(e) {
+            console.error('Course B1 Error:', e.error);
+        });
+        window.addEventListener('beforeunload', function() {
+            saveProgress();
+        });
+    </script>
+</body>
+</html>

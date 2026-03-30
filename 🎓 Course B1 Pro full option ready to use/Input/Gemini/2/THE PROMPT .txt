@@ -1,0 +1,19 @@
+show the option of show password when student login
+show password and user name in Admin of the teacher 
+make it easy login in mobile browsers for 2 devices 
+show me the location of the login of student 
+Add reset option to start week again after mark complete for another review
+====
+THE PROMPT TO PASTE:
+
+I am working on a single-file HTML/JS English Learning Web App ("Course B1 Pro"). It contains a Student interface and a Teacher Admin interface.
+
+Please analyze the following code. It already includes features for:
+
+Mobile Optimization: Improved login inputs for mobile keyboards.
+
+Security/UX: Toggle to show/hide passwords on login.
+
+Admin: The teacher can see student usernames, passwords, and track their GPS location upon login.
+
+Study Flow: Students can "Reset" a completed week to review it again.

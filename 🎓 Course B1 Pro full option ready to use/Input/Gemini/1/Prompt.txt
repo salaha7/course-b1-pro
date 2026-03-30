@@ -1,0 +1,1 @@
+make sure the code work well remove pop up for printing certificate and fix all error

@@ -1,0 +1,2 @@
+Write a prompt to use for the code. Track improvement over time and keep students engaged. Focus the analyses on playing video, pauses, completion, give a reward if they complete the video, and the lesson 
+Suggest a plan for the student in a three schedule plan in one week, two weeks, three weeks. Give a reminder if not followed the plan, keep the code as it add these features in the new output code 

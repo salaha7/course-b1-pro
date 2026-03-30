@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course B1 - Interactive English</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .page { display: none; }
+        .page.active { display: block; }
+        .emoji-btn { transition: transform 0.2s; cursor: pointer; }
+        .emoji-btn:hover { transform: scale(1.2); }
+        .card-hover { transition: all 0.3s; }
+        .card-hover:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+        .speaking { animation: pulse 0.8s ease-in-out infinite; border: 3px solid #4CAF50; }
+        @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.7); } 50% { box-shadow: 0 0 0 10px rgba(76, 175, 80, 0); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .lesson-card { animation: fadeIn 0.5s ease-out; }
+        .question { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); padding: 12px; border-radius: 8px; margin-bottom: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
+        .answer { background: linear-gradient(135deg, #d299c2 0%, #fef9d7 100%); padding: 12px; border-radius: 8px; margin-bottom: 12px; margin-left: 20px; cursor: pointer; transition: all 0.3s ease; }
+        .question:hover, .answer:hover { transform: translateX(5px); box-shadow: 0 3px 10px rgba(0,0,0,0.2); }
+        .video-container { position: relative; padding-bottom: 56.25%; height: 0; margin: 15px 0; }
+        .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 8px; }
+        .muted { opacity: 0.5; pointer-events: none; }
+    </style>
+    <base target="_blank">
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-purple-50 min-h-screen">
+    
+    <!-- LOGIN PAGE -->
+    <div id="loginPage" class="page active">
+        <div class="flex items-center justify-center h-screen p-4">
+            <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md card-hover">
+                <div class="text-center mb-8">
+                    <h1 class="text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                        🎓 Course B1 Pro
+                    </h1>
+                    <p class="text-gray-600 mt-2">Master English with Interactive Weeks! 🌟</p>
+                </div>
+                
+                <form id="loginForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                        <input type="email" id="loginEmail" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" placeholder="teacher@demo.com" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                        <input type="password" id="loginPassword" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-purple-700">
+                        🚀 Login & Start Learning
+                    </button>
+                </form>
+                
+                <div class="mt-6 text-center">
+                    <p class="text-sm text-gray-500">Teacher Access Only</p>
+                    <p class="text-xs text-gray-400 mt-1">Contact admin for student accounts</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD PAGE -->
+    <div id="dashboardPage" class="page">
+        <nav class="bg-white shadow-lg sticky top-0 z-40">
+            <div class="container mx-auto px-4 py-3">
+                <div class="flex justify-between items-center">
+                    <h1 class="text-2xl font-bold text-gray-800">🎓 Course B1 Pro</h1>
+                    <div class="flex items-center space-x-4">
+                        <button onclick="showPage('dashboardPage')" class="text-purple-600 font-medium">📊 Dashboard</button>
+                        <button onclick="showPage('lessonsPage')" class="text-gray-600 hover:text-purple-600 font-medium">📅 Weeks</button>
+                        <button onclick="showPage('profilePage')" class="text-gray-600 hover:text-purple-600 font-medium">👤 Profile</button>
+                        <button id="adminBtn" onclick="showPage('adminPage')" class="hidden text-gray-600 hover:text-purple-600 font-medium">🔧 Admin</button>
+                        <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">🚪 Logout</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container mx-auto px-4 py-8 max-w-7xl">
+            <!-- Welcome Header -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8 card-hover">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div id="userEmoji" class="text-5xl cursor-pointer emoji-btn" onclick="changeEmoji()">👨‍🎓</div>
+                        <div>
+                            <h2 id="welcomeText" class="text-3xl font-bold text-gray-800">Welcome!</h2>
+                            <p class="text-gray-600">Track your progress through 7 interactive weeks</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-2xl shadow-lg p-6 text-white card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-blue-100">Total Weeks</p>
+                            <p id="statLessons" class="text-4xl font-bold">7</p>
+                        </div>
+                        <span class="text-5xl">📅</span>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-green-500 to-green-600 rounded-2xl shadow-lg p-6 text-white card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-green-100">Completed</p>
+                            <p id="statCompleted" class="text-4xl font-bold">0</p>
+                        </div>
+                        <span class="text-5xl">✅</span>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-purple-500 to-purple-600 rounded-2xl shadow-lg p-6 text-white card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-purple-100">Achievements</p>
+                            <p id="statAchievements" class="text-4xl font-bold">0</p>
+                        </div>
+                        <span class="text-5xl">🏆</span>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-orange-500 to-orange-600 rounded-2xl shadow-lg p-6 text-white card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-orange-100">Practice Time</p>
+                            <p id="statSpeaking" class="text-4xl font-bold">0m</p>
+                        </div>
+                        <span class="text-5xl">🎤</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Weekly Progress -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 card-hover">
+                <h3 class="text-2xl font-bold mb-4 flex items-center">
+                    <span class="mr-2">📈</span> Weekly Progress
+                </h3>
+                <canvas id="progressChart" width="400" height="200"></canvas>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 mt-8 card-hover">
+                <h3 class="text-2xl font-bold mb-4 flex items-center">
+                    <span class="mr-2">⏰</span> Continue Learning
+                </h3>
+                <div id="recentLessons" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Filled by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LESSONS PAGE -->
+    <div id="lessonsPage" class="page">
+        <nav class="bg-white shadow-lg sticky top-0 z-40">
+            <div class="container mx-auto px-4 py-3">
+                <div class="flex justify-between items-center">
+                    <h1 class="text-2xl font-bold text-gray-800">🎓 Course B1 Pro</h1>
+                    <div class="flex items-center space-x-4">
+                        <button onclick="showPage('dashboardPage')" class="text-gray-600 hover:text-purple-600 font-medium">📊 Dashboard</button>
+                        <button onclick="showPage('lessonsPage')" class="text-purple-600 font-medium">📅 Weeks</button>
+                        <button onclick="showPage('profilePage')" class="text-gray-600 hover:text-purple-600 font-medium">👤 Profile</button>
+                        <button id="adminBtn2" onclick="showPage('adminPage')" class="hidden text-gray-600 hover:text-purple-600 font-medium">🔧 Admin</button>
+                        <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">🚪 Logout</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container mx-auto px-4 py-8 max-w-6xl">
+            <!-- All Weeks -->
+            <div id="allLessonsContainer" class="space-y-6">
+                <!-- Filled by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- PROFILE PAGE -->
+    <div id="profilePage" class="page">
+        <nav class="bg-white shadow-lg sticky top-0 z-40">
+            <div class="container mx-auto px-4 py-3">
+                <div class="flex justify-between items-center">
+                    <h1 class="text-2xl font-bold text-gray-800">🎓 Course B1 Pro</h1>
+                    <div class="flex items-center space-x-4">
+                        <button onclick="showPage('dashboardPage')" class="text-gray-600 hover:text-purple-600 font-medium">📊 Dashboard</button>
+                        <button onclick="showPage('lessonsPage')" class="text-gray-600 hover:text-purple-600 font-medium">📅 Weeks</button>
+                        <button onclick="showPage('profilePage')" class="text-purple-600 font-medium">👤 Profile</button>
+                        <button id="adminBtn3" onclick="showPage('adminPage')" class="hidden text-gray-600 hover:text-purple-600 font-medium">🔧 Admin</button>
+                        <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">🚪 Logout</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container mx-auto px-4 py-8 max-w-2xl">
+            <div class="bg-white rounded-2xl shadow-lg p-8">
+                <h2 class="text-3xl font-bold mb-6 flex items-center">
+                    <span class="mr-3">👤</span> My English Profile
+                </h2>
+                
+                <div class="text-center mb-8">
+                    <div id="profileEmoji" class="text-8xl mb-4 cursor-pointer emoji-btn" onclick="changeEmoji()">👨‍🎓</div>
+                    <button onclick="changeEmoji()" class="bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600">Change Avatar Emoji</button>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block font-medium text-gray-700 mb-2">Full Name</label>
+                        <input id="profileName" type="text" class="w-full p-3 border border-gray-300 rounded-lg" disabled>
+                    </div>
+                    <div>
+                        <label class="block font-medium text-gray-700 mb-2">Email</label>
+                        <input id="profileEmail" type="email" class="w-full p-3 border border-gray-300 rounded-lg" disabled>
+                    </div>
+                    <div>
+                        <label class="block font-medium text-gray-700 mb-2">Role</label>
+                        <input id="profileRole" type="text" class="w-full p-3 border border-gray-300 rounded-lg" disabled>
+                    </div>
+                </div>
+
+                <!-- Mute Toggle -->
+                <div class="mt-6 p-4 bg-gray-50 rounded-lg">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-gray-800 flex items-center">
+                            <span class="mr-2">🔊</span> Sound
+                        </h3>
+                        <button onclick="toggleMute()" id="muteBtn" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">
+                            🔇 Muted
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Achievements -->
+                <div class="mt-6 p-4 bg-purple-50 rounded-lg">
+                    <h3 class="font-bold text-purple-800 mb-4 flex items-center">
+                        <span class="mr-2">🏆</span> English Achievements
+                    </h3>
+                    <div id="userAchievements" class="flex flex-wrap gap-3">
+                        <!-- Filled by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Speaking Stats -->
+                <div class="mt-6 p-4 bg-blue-50 rounded-lg">
+                    <h3 class="font-bold text-blue-800 mb-4 flex items-center">
+                        <span class="mr-2">📊</span> Speaking Statistics
+                    </h3>
+                    <div class="grid grid-cols-2 gap-4 text-center">
+                        <div>
+                            <p class="text-2xl font-bold text-blue-600" id="totalSpeakingTime">0m</p>
+                            <p class="text-sm text-gray-600">Total Practice</p>
+                        </div>
+                        <div>
+                            <p class="text-2xl font-bold text-blue-600" id="lessonsCompleted">0</p>
+                            <p class="text-sm text-gray-600">Weeks Completed</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN PAGE -->
+    <div id="adminPage" class="page">
+        <nav class="bg-white shadow-lg sticky top-0 z-40">
+            <div class="container mx-auto px-4 py-3">
+                <div class="flex justify-between items-center">
+                    <h1 class="text-2xl font-bold text-gray-800">🎓 Course B1 Pro</h1>
+                    <div class="flex items-center space-x-4">
+                        <button onclick="showPage('dashboardPage')" class="text-gray-600 hover:text-purple-600 font-medium">📊 Dashboard</button>
+                        <button onclick="showPage('lessonsPage')" class="text-gray-600 hover:text-purple-600 font-medium">📅 Weeks</button>
+                        <button onclick="showPage('profilePage')" class="text-gray-600 hover:text-purple-600 font-medium">👤 Profile</button>
+                        <button onclick="showPage('adminPage')" class="text-purple-600 font-medium">🔧 Admin</button>
+                        <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">🚪 Logout</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container mx-auto px-4 py-8 max-w-6xl">
+            <h2 class="text-3xl font-bold mb-6 flex items-center">
+                <span class="mr-3">🔧</span> Teacher Admin Panel
+            </h2>
+
+            <!-- Class Overview -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white rounded-2xl shadow-lg p-6 card-hover">
+                    <h3 class="text-xl font-bold mb-2 flex items-center">
+                        <span class="mr-2">👥</span> Total Students
+                    </h3>
+                    <p id="totalStudents" class="text-3xl font-bold text-blue-600">1</p>
+                </div>
+                <div class="bg-white rounded-2xl shadow-lg p-6 card-hover">
+                    <h3 class="text-xl font-bold mb-2 flex items-center">
+                        <span class="mr-2">✅</span> Avg. Completion
+                    </h3>
+                    <p id="avgCompletion" class="text-3xl font-bold text-green-600">0%</p>
+                </div>
+                <div class="bg-white rounded-2xl shadow-lg p-6 card-hover">
+                    <h3 class="text-xl font-bold mb-2 flex items-center">
+                        <span class="mr-2">🎤</span> Total Speaking
+                    </h3>
+                    <p id="totalSpeaking" class="text-3xl font-bold text-purple-600">0m</p>
+                </div>
+            </div>
+
+            <!-- Create Student Account -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+                <h3 class="text-xl font-bold mb-4 flex items-center">
+                    <span class="mr-2">➕</span> Create Student Account
+                </h3>
+                <div class="flex gap-4">
+                    <input type="text" id="newStudentName" placeholder="Student Full Name" class="flex-1 p-3 border border-gray-300 rounded-lg">
+                    <button onclick="createStudentAccount()" class="bg-green-500 text-white px-6 py-3 rounded-lg hover:bg-green-600 font-semibold">
+                        Generate Credentials
+                    </button>
+                </div>
+            </div>
+
+            <!-- Student Analytics -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+                <h3 class="text-2xl font-bold mb-6 flex items-center">
+                    <span class="mr-2">📊</span> Student Analytics
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div id="analyticsGrid">
+                        <!-- Filled by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student Progress Details -->
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h3 class="text-xl font-bold mb-4 flex items-center">
+                    <span class="mr-2">📋</span> Student Progress Details
+                </h3>
+                <div id="studentsProgress" class="space-y-4">
+                    <!-- Filled by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EMOJI PICKER MODAL -->
+    <div id="emojiPickerModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-4 max-w-lg w-full max-h-96 overflow-y-auto">
+            <h3 class="text-xl font-bold mb-4">Choose Your Avatar Emoji</h3>
+            <div class="grid grid-cols-8 gap-2" id="emojiGrid">
+                <!-- Filled by JavaScript -->
+            </div>
+            <button onclick="closeEmojiPicker()" class="mt-4 w-full bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600">Close</button>
+        </div>
+    </div>
+
+    <!-- STUDENT CREDENTIALS MODAL -->
+    <div id="credentialsModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full">
+            <h3 class="text-2xl font-bold mb-4 text-center">🎉 Student Account Created!</h3>
+            <div class="bg-gray-50 p-4 rounded-lg mb-6">
+                <p class="text-sm text-gray-600 mb-2">Share these credentials with your student:</p>
+                <p class="font-mono text-lg"><strong>Email:</strong> <span id="newStudentEmail"></span></p>
+                <p class="font-mono text-lg"><strong>Password:</strong> <span id="newStudentPassword"></span></p>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="downloadCredentials()" class="flex-1 bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600">⬇ Download</button>
+                <button onclick="closeCredentialsModal()" class="flex-1 bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== DATA & STORAGE ==========
+        let DEMO_USERS = JSON.parse(localStorage.getItem('demoUsers')) || [
+            { email: 'teacher@demo.com', password: 'teacher123', name: 'Sarah Teacher', role: 'TEACHER', emoji: '👩‍🏫' },
+            { email: 'student@demo.com', password: 'student123', name: 'Alex Student', role: 'STUDENT', emoji: '👨‍🎓' }
+        ];
+
+        const COMMON_EMOJIS = ['👨‍🎓', '👩‍🎓', '👦', '👧', '🧑‍🎓', '👨‍🏫', '👩‍🏫', '🧑‍🏫', '🤖', '🎨', '🎭', '🎬', '🎮', '🎯', '🏆', '⭐', '🌟', '✨', '🔥', '💪', '🧠', '📚', '✏️', '📊', '🧮', '🔬', '🌍', '💻', '🗣️', '🎤', '🌐', '🇺🇸', '🇬🇧'];
+
+        let currentUser = null;
+        let userProgress = JSON.parse(localStorage.getItem('userProgress')) || {};
+        let isMuted = JSON.parse(localStorage.getItem('isMuted')) || false;
+        let synth = window.speechSynthesis;
+
+        // ========== COURSE WEEKS DATA ==========
+        const courseWeeksData = [
+            {
+                id: 'week1',
+                title: 'Week 1: My Family',
+                icon: '👨‍👩‍👧‍👦',
+                video: 'https://videoo.org/v/embed/xwFAn23LQ10si9EWmOmNWDKrIR5cl',
+                content: `My Family
+My husband
+My wife
+What is your husband's / wife's job?
+My wife's job is a nurse
+My wife's job is a housewife
+My husband's job is a teacher
+Does he/she do a full-time job or a part-time?
+Yes, she is doing a full-time
+She has a part-time job
+Is your husband/wife also from your country?
+Yes, my wife is from my own country
+She's not from my country she's from the UK
+Does your husband/wife help you with household chores?
+He helps me with household chores
+She helps me with household chores
+How long have you been married?
+We have been married for five years
+When did you get married?
+We got married on 25th of December 2007
+Is he/she caring?
+She's very caring she looks after me my children the whole family
+He's very caring she looks after me my children the whole family
+My children
+Do you have children?
+Yes, I have children 
+How many children do you have?
+I have two children
+How old are they?
+One is 16, and one is 13
+What do your children like to do?
+My children like to play football
+What are the things that they don't like?
+My children don't like to eat pasta 
+Do they like to play outside or prefer to stay at home with their gadgets?
+My children like to go out and play football or 
+My children love to play with their gadgets and they like to watch TV
+What kind of TV programmes do they like?
+My children would like to watch TV
+My Family Home
+Do you live in a flat or a house?
+I live in a flat
+I live in a house
+How many bedrooms are there in your house?
+There are three bedrooms in my house
+Do you have a garden in your house / flat?
+Yes, I have a garden in my house
+What is your favourite part of your house / flat?
+My favourite part is my garden because I love to go out and spend some time in the garden 
+Do you have your personal drive way?
+Yes, I have my personal drive way
+Do you clean your house regularly?
+Yes, we clean our house regularly once a week
+What can you see from your bedroom?
+I can see a playground from my bedroom 
+I can see traffic lights from my bedroom
+I can see a house from my bedroom
+I can see a train station from my bedroom
+I can see shops from my bedroom
+Family Activities
+What kind of activities do you enjoy doing with your family?
+We play football together 
+We go on picnics together 
+We sometimes go to the cinema to watch films 
+We do cooking together
+Do you like to go for picnics often?
+Yes, I like to go for picnics and my children enjoy
+Do you often have parties at your home?
+Yes, we have parties at my home on special occasions for example birthdays or any religious festivals
+What is your best family travel destination?
+My best family travel destination is Scotland 
+How often do you go out for dinners?
+We go out for dinners once a month 
+We don't go for months
+Do you do Barbecues sometime?
+Yes, we do barbecues my children love barbecues
+How important are family activities in your view?
+Family activities are critical in my view because doing family activities whether It's a birthday party or whether It's a barbecue or a picnic relaxes It's not only good mentally, but physically as well
+My Family Pet
+What type of pet do you have?
+I have a cat 
+I have a dog
+I have a parrot
+What breed is it?
+I have a German shepherd
+What is its name?
+Its name is Tom
+Is it friendly?
+Yes, It is very friendly
+Who looks after it the most?
+My children are looking after it most of the time and they take it for a walk as well
+Do you take it out often?
+My children take it out for a walk 
+What does your pet like to do most?
+My pet likes to play with a ball with my children in the park 
+How old is your pet?
+My pet is five years old`
+            },
+            {
+                id: 'week2',
+                title: 'Week 2: Festivals',
+                icon: '🎉',
+                video: 'https://videoo.org/v/embed/4bdhl9pMYbksipg0wKhbG5O4pN',
+                content: `Festivals
+What are some of the most popular festivals or celebrations in your country?
+My country's most popular festivals or celebrations are Eid, Christmas Eve, Holy Diwali, and Halloween.
+When are they celebrated?
+Eid is celebrated after Ramadan the other one is two and a half months after the first Eid
+Are they religious festivals?
+Yes, some of them are religious for example Eid and Christmas and Easter are religious festivals.
+whereas Basant and other festivals like color throwing are not religious festivals.
+Is attending a mosque Temple or Church on that day part of the celebration?
+Yes, on Eid the first thing the Muslims do is go to the Mosque in the morning and have a collective prayer and after that, they enjoy the whole day by engaging in different types of celebrations like eating
+different types of foods and going to their relatives' houses.
+Christmas they go to church for a service in the morning and after that, they go to their relatives' houses
+Are there special foods connected with the celebrations?
+Yes, there are special foods connected with celebrations for example people make rice, people make sweets, food, people make puddings, and other things.
+Is gift-giving a part of these festivals?
+Yes, people exchange gifts or presents to small children and elderly people
+What are some of the things that are done at the festival or celebration?
+There are many things that people do on this festival for example they go to the mosque they go to the Church or they go to the Temple and after the prayer they come back they meet their relatives they eat nice food then they go for a collective celebration or a dance or some singing competition and then they have barbecues and exchange gifts after that they enjoy their time
+Do you enjoy these festivals?
+Yes, I do enjoy these festivals the best thing about this festival is that people forget about past grudges and grievances and they forgive each other they hug each other they exchange gifts which is very good and it's a kind of a very positive activity
+Do you decorate your house for the celebration?
+Muslims decorate their houses before Eid and put lights on Christians decorate their houses before Christmas or Easter Christmas tree and in the same way Hindus decorate their houses before Diwali
+Are there special songs associated with the celebration?
+There are special songs,hymns and religious songs
+No, there are no specific songs
+Can you tell me about the wedding traditions in your country?
+Yes, the wedding traditions in our in my country are quite long they last for three or four days and many guests almost all the relatives are invited with children and all the whole families are invited they eat food they sing songs
+Describe the wedding you have been to or heard about.
+We went to a wedding last year my cousin's wedding it was such a nice gathering of all of my friends and cousins were also invited so we had singing competitions we danced a lot we had beautiful dresses and we
+went to the banquet hall and ate some very nice food
+What gifts do you usually give to the bride or groom?
+Some people in my country give money envelopes obviously as a gift so that the bridegroom can buy whatever they like or some people bring flowers some people give different types of gifts like cakes
+Are there any traditional wedding dances or songs in your country?
+Yes, there are many traditional songs and dances in my country there are especially songs that are particular to this wedding tradition and they mentioned the love kindness and compassion between husband and wife between bridegroom and mate so these are quite nice beautiful songs
+Do you celebrate New Year's Eve in your country?
+Yes, we do celebrate New Year Eve in my country people go out people watch the fireworks
+How do you celebrate it?
+I go out and sometimes I take my children out as well if the weather is fine because you know it's really cold in December and we watch the fireworks sometimes we also buy fireworks and do it at home
+Do you enjoy going to festivals why or why not?
+Yes, I love to go to the festival it is a very good routine very good thing to break your routine and you meet new people you make friends and you meet your old friends' relatives and you enjoy your time`
+            },
+            {
+                id: 'week3',
+                title: 'Week 3: Means of Transport',
+                icon: '🚌',
+                video: 'https://videoo.org/v/embed/koKULu0u7wUsiuUuYKkNzHsQaWjwf',
+                content: `Means of Transport
+1. Can you ride a motorbike?
+Yes, I ride a bike
+I don't ride a bike because of the weather I love to drive a car
+2. Do you drive a car often?
+Yes, I drive a car often because I have to go to a job and sometimes I go to my friend's house or my relatives' house
+I don't drive at all. I prefer to use public transport because I like it
+3. Have you ever gotten a parking ticket?
+Yes, once I parked in the wrong place, it was a misunderstanding. I got a parking ticket, which I paid online
+I am very careful and I didn't have any parking ticket
+4. Are there speed limits in your country? If so, what is the average speed limit?
+The speed limit in my country is 30 miles in the UK it is 48 kilometers an hour or something like that
+5. Do you often use public transport?
+Yes, I use public transport because I have to go to work and I have to go shopping or go swimming
+No, I don't drive I don't use public transport I like to drive or sometimes I use a bicycle
+6. Have you ever been in a traffic accident?
+Yes, unfortunately once I had a minor accident although it was not my fault
+No, I have never been in an accident I'm a careful driver
+7. Have you ever been stopped for speeding?
+Yes, I was speeding I was going somewhere it was an emergency and I didn't realize that the speed limit was 30 I was going on 40 so I was stopped for speeding
+No, I tried to follow the speed limit for a reason I don't believe in speeding so I drive within the limits
+8. Have you ever missed your last train or bus home?
+Yes, once I was coming back from work and it was raining it was late at night and I missed my bus and train
+No, I don't miss my buses and trains because I am a very punctual person and I keep time and try to be early it's better to be early than late
+9. Have you ever ridden a horse?
+Yes, I have it's a beautiful experience and it's adorable
+I didn't ever ride a horse but I would love to
+10. How do you get to school?
+I drive to my school I take public transport which is a bus to school
+11. How many times have you traveled by airplane?
+I travel back home once or twice a year so quite a lot and sometimes I travel inside the UK and all of Europe and take planes so many times
+I don't like traveling a lot and especially I don't like traveling by air so I try to prefer to take the train but of course, when I have to go back to my country I have to take a plane
+12. Is parking a problem in your country?
+Our country is exactly like the UK where there is so much traffic and parking is a huge problem
+13. What kind of transport do you have in your country?
+I have trains, buses, taxis, and airplanes
+14. What do you think is the most dangerous form of transportation? Why?
+Motorbikes are the most dangerous form of transportation
+15. What do you think is the safest form of transportation? Why?
+The safest form of transportation is airplanes
+16. What do you usually do when riding a train or bus?
+I read books or I listen to music or I sit and relax and watch the beautiful scenery outside
+17. What is your favorite kind of car? Why?
+My favorite car is a Lamborghini
+I don't have any favorite cars
+18. Would you like to go on a cruise? Why or why not?
+I would like to go on a cruise because I have been on a boat to go to the Isle of Wight and it was a ferry and it was such a beautiful experience
+19. Do you sometimes take a taxi (cab)?
+Yes, when it is an emergency or if I have to reach somewhere urgently or quickly then I take a taxi
+20. How important do you think it is to use public transportation?
+It's important to use public transport because of the population factor as people are already worried about global warming so it's our responsibility to reduce the use of personal cars and motorbikes
+21. Do you think that governments should encourage public transportation more?
+Yes, I think the government should encourage more public transport by adding more and more facilities like good transportation covering every area, trams and tubes, and wi-fi so that people are attracted, and cheaper fares so that people are encouraged to travel by public transport
+22. Do you have good public transportation where you live?
+Yes, where I live public transportation is quite good there are very good links like buses and trains and tubes everything is just close to my house so I like it
+23. Is public transportation in your city too expensive?
+I don't think so, they are a little bit expensive but not that much
+24. Do you think that your city government maintains public transportation well?
+I think that my city government is very efficient and they maintain the transport very well. There is a bus service throughout the night and there is a tram station very close to my house where you can get a tram every 30 minutes so I'm happy with that
+25. Do you feel safe when you use public transportation?
+I feel safe because there are CCTV cameras here and you have the facility to call if there is a problem inside the trains and buses. There is a system where you can get in touch with the emergency services so I like that
+26. What kind of transportation do you use most often?
+I use public transport and buses most often`
+            },
+            {
+                id: 'week4',
+                title: 'Week 4: Special Occasions',
+                icon: '🎊',
+                video: 'https://videoo.org/v/embed/DsBdnZXn43EsikiOOOQnopdzh7Pza',
+                content: `Special Occasions
+What Are Special Occasions?
+Birthday celebrations
+Wedding anniversaries
+Family gatherings
+Religious ceremonies
+Graduation ceremonies
+1. What is your favourite occasion?
+My special occasion is the celebration of my birthday or my children's birthday 
+2. What do you like most about special occasions?
+My child's birthday is the special thing about my child's birthday he or she is extremely excited and we are excited we decorate our house we buy many presents for him or her and we invite his or her friends to the party so we book sometimes special venue to celebrate 
+3. What do you usually do when there is a special occasion?
+We invite all the friends of my child and send them invitation cards or we just send them a text message and we book a venue
+4. What do you think is the most important thing in a celebration?
+Special occasions remind me of the beautiful memories or beautiful times that I have had before and it is just a reminder because of this busy routine we tend to forget we just break the routine and do things that give us happiness
+5. What don't you like to happen during a special occasion?
+I don't like to do anything that is disruptive, bad, and which is damaging to the spirit and the mood of the party
+6. What will you do to make people happy during a special occasion?
+We try to make them happy by providing them with extraordinary time, and quality food and I mean treating them with love, care, and compassion and trying to fulfill their needs so that they enjoy their time
+7. Where do you usually celebrate special family occasions?
+We celebrate family occasions sometimes at home but most of the time away from home outside 
+8. What gift would you like to receive on your birthday or holiday?
+I like to receive favorite things like books, good movies 
+9. How do you want to celebrate your next birthday?
+We are planning to go somewhere far where we can have two or three days together and we can have a nice time
+10. What is the happiest special occasion that you have experienced?
+The happiest special occasion is to celebrate our wedding anniversary in Venice was the most beautiful experience we had, it was such a beautiful place hotel, the food was brilliant, the weather was absolutely fine, and everything happened as we planned`
+            },
+            {
+                id: 'week5',
+                title: 'Week 5: Entertainment',
+                icon: '🎬',
+                video: 'https://videoo.org/v/embed/thZFMulrQeosiMlRViYcA9PtV9HCQ',
+                content: `Entertainment
+What is your favourite type of entertainment?
+My favourite type of entertainment is watching movies in the cinema or watching movies at home with my family
+Who is the most popular entertainer in your country?
+The most popular person in my country is Rowan Atkinson an actor and comedian best known for his sketch comedy show Mr Bean.  
+Are there lots of celebrities/famous people from your country?
+Many people are famous in the film industry, for example, Jason Statham and Daniel Craig  
+Do you have a favourite TV show?
+Yes, My favourite TV shows are Bridgerton and Vanity Fair
+No, I don't have a favourite TV show
+Do you have a favourite movie?
+Yes, my favourite is Titanic
+No, I don't have a favourite movie
+Do you have a favourite sport?
+Yes, my favourite sport is football
+No, I don't have a favourite sport
+Do you have a favourite musician or band?
+My favourite musician or band is Queen band
+No, I don't have a favourite musician or band
+Do you read for entertainment?
+I don't like reading for entertainment, I like to watch movies
+Describe a typical, fun weekend for you.
+We go to the cinema to watch a children's movie with our children  
+Can entertainment be educational?
+It should be entertainment as well as educational
+Do you think that actors / musicians / athletes make too much money?
+I think they make too much money, we can tell from their lifestyles, from the way they travel and the way they live
+Do you want to get into the entertainment industry?
+My dream is to become an actor
+Who is your favourite celebrity?
+My favorite celebrity is Tom Cruise
+Do you think that a kind of entertainment could be harmful or bad?
+I think that the element of violence in films and movies these days is not good because this is sending a very wrong message to our children I think this should be banned
+Do you think that people need entertainment?
+It is very important for changing the mood and to relax and to enjoy life`
+            },
+            {
+                id: 'week6',
+                title: 'Week 6: Recent Personal Experience',
+                icon: '🎯',
+                video: 'https://videoo.org/v/embed/7wHNzoe8Lh4siMNQY80JFcIoG1TIS',
+                content: `Recent Personal Experience
+Have you ever visited new places recently?
+Yes, recently I visited Scotland  
+I didn't visit anything but I am planning to go to Manchester
+Have you ever appreciated a sunset?
+Yes, I like the sunset I go with my family especially when the weather is nice in the evening and I see the sunset we sometimes take photos  
+No, I haven't seen or appreciated our sunset  
+Have you ever been a guest at a surprise party?
+Yes, I have been a guest at a surprise party  
+No, I haven't been a guest at a surprise party
+Have you ever been on TV?
+Yes, I have once been on TV and it was a program about the environment or global warming  
+No, I have never been on TV but I would love to go
+Have you ever been to a theatre?
+Yes, I have been to a theater many times there is a theater near my house in the town center and sometimes on the weekend we go to watch a movie or film  
+I don't like to go to the theater I like to watch films at home on TV with my family
+Have you ever changed your appearance a lot in a short time?
+Yes, I have changed my appearance a lot in the recent past and I like to try new styles and different types of outlook  
+I don't change my appearance a lot  
+Have you ever done something silly that you wish you had not done?
+I don't like to do silly things and I haven't done anything
+Have you ever driven a sports car?
+Yes, I have driven a sports car and it was such a great experience for me  
+No, I haven't driven a sports car but I would love to drive one day
+Have you ever eaten in a restaurant and realized you have no money with you?
+Yes, once we were in Italy and we were having dinner with family it was a very nice restaurant but unfortunately, I forgot my wallet in my hotel room and I didn't have money so I had to apologize and come back and pay the money  
+This never happened with me I'm very careful about this so even if my wallet is not with me I have the phone and I have the payment methods on my phone
+Have you ever eaten French or Italian food?
+Yes, I tried it once and it was such a brilliant food  
+I don't like to eat or try new foods I love my traditional food
+Have you ever forgotten your mother's birthday?
+Yes, I have sometimes forgotten because of my busy routine and I feel embarrassed  
+I never forget my mother's birthday I forget my birthday but I don't forget my mom's birthday
+Have you ever gone mountain climbing? Skiing? Surfing?
+Yes, once we went to the Alps and we went climbing  
+No, I went mountain climbing. Skiing, Surfing.
+Have you ever dreamt of a ghost being in your bedroom and then waking up and finding yourself looking around for the ghost?
+Once I was very tired and came home late and when during the middle of the night I realized that somebody else was in my room but it was just my imagination  
+No, I never dreamt of a ghost being in your bedroom
+Have you ever made cheesecake? Have you ever made Chinese food?
+Yes, I have made it but nobody was able to eat it  
+No, I never like to make new food and I don't like cooking at all
+Have you ever met a celebrity?
+Yes, I once met Angelina Jolie in London when she was here for a charity show  
+No, I haven't but my favorite celebrity is Angelina Jolie and I would to see her
+Have you ever played a joke on one of your teachers?
+Yes, I did this when I was in school but now I feel ashamed  
+No, I was a very good student and I respected my teachers and I never played a joke on any of my teachers
+Have you ever eaten something that you thought you wouldn't like, but found out that you liked it?
+Yes, I thought sushi was not a very interesting thing to eat but once I tried it with my friends, and was so brilliant I liked it  
+No, I don't experiment with anything like that`
+            },
+            {
+                id: 'week7',
+                title: 'Week 7: Music 1 & 2',
+                icon: '🎵',
+                video: 'https://videoo.org/v/embed/m-eoymsiPncsi5-XH8d-m3uA5M56-',
+                content: `Music
+Who are your favourite bands or artists?
+Yes, my favorite band is the Beatles and the Rolling Stones
+My favorite artist is Michael Jackson
+How often do you listen to music?
+I listen to music when I am on the bus or a train
+No, I don't listen to music when I'm traveling driving
+When was the last time you bought a song or album?
+The last time I bought a song was last week It was a song on iTunes or Play Store it was a beautiful song by Michael Jackson
+Do you usually buy albums online or CDs from the store?
+I buy albums online because that is easier and sometimes yes I do buy CDs from the store if I am in the town center
+What kind of music do you listen to when you want to dance?
+I like fast music sometimes I put on Michael Jackson's
+What kind of music do you listen to when you are sad?
+I listen to sad music and slow music when I am sad
+Is there a certain song or type of music that makes you active?
+Yes, when I am feeling lazy I just put on some pop music and because of the beats and the fast music I get active and I get motivated
+Do you think music is getting better or worse?
+I think it is getting worse because now most of the focus is on music but no poetry, so it is just a human cry just noise
+What music did your parents listen to?
+In the 80s or 70s, my parents used to listen to soft music slow music, or music full of lyrics and poetry but they would also listen to classical music or folk music
+How do you feel about your country's traditional music?
+My country's traditional music is very rich and we have music for almost all occasions if there is a religious festival we have music if there is a wedding we have a separate type of music for different festivals
+How is your country's traditional music different from other countries' traditional music?
+In my country, the music is in different languages as well here in the UK, I have just seen that most music is produced in the English language
+====
+1. What kind of music do you like? 
+I like Arabic pop music, like songs by Amr Diab and Nancy Ajram. Their hits are catchy and full of energy!
+2. How does music make you feel? 
+Music makes me feel happy and relaxed.
+3. Do you have a favorite singer or band? 
+My favorite singer is Kirk Franklin.
+4. When do you usually listen to music? 
+I usually listen to music in the morning and while driving.
+5. What do you like about gospel music? 
+I like gospel music because it's uplifting and has a strong message.
+Who is your favorite musician or band, and why do you like them?
+My favorite band is Coldplay because their music blends different genres, and their lyrics often carry a deep meaning that resonates with me.
+Can you describe the type of music you enjoy and how it makes you feel?
+I enjoy pop music because it's upbeat and energetic, which always lifts my mood and makes me want to dance.
+Have you ever been to a live music concert? If so, what was the experience like?
+Yes, I attended a Coldplay concert last year. The atmosphere was electric, and the live performance was so powerful, it felt like a shared experience with everyone there.
+How do you think music affects our everyday lives or culture?
+Music is a universal language that brings people together, influences our emotions, and shapes cultural movements by reflecting societal changes.
+Have you ever learned to play a musical instrument? If yes, which one, and what was challenging or enjoyable about it?
+Yes, I learned to play the guitar. It was challenging to master the chords at first, but it was incredibly rewarding to be able to play my favorite songs.`
+            }
+        ];
+
+        // Parse course weeks into lesson format
+        function parseCourseWeeks(weeks) {
+            const lessons = {};
+            weeks.forEach(week => {
+                const lines = week.content.split('\n').filter(line => line.trim());
+                const parsedContent = [];
+                
+                for (let i = 0; i < lines.length; i += 2) {
+                    const question = lines[i].trim();
+                    const answer = lines[i + 1] ? lines[i + 1].trim() : '';
+                    if (question && answer) {
+                        parsedContent.push({ question, answer });
+                    }
+                }
+                
+                lessons[week.id] = {
+                    title: week.title,
+                    content: parsedContent,
+                    icon: week.icon,
+                    video: week.video
+                };
+            });
+            return lessons;
+        }
+
+        const lessons = parseCourseWeeks(courseWeeksData);
+
+        // ========== AUTH & SESSION ==========
+        function login(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            const user = DEMO_USERS.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                currentUser = { ...user, id: btoa(email) };
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                if (!userProgress[currentUser.id]) {
+                    userProgress[currentUser.id] = {
+                        completedLessons: [],
+                        speakingTime: 0,
+                        achievements: [],
+                        currentAccent: 'en-US',
+                        currentSpeed: 1
+                    };
+                }
+                
+                const savedProgress = localStorage.getItem('userProgress');
+                if (savedProgress) {
+                    userProgress = JSON.parse(savedProgress);
+                }
+                
+                showPage('dashboardPage');
+                loadDashboard();
+            } else {
+                alert('❌ Invalid credentials! Use teacher@demo.com or contact admin for student accounts.');
+            }
+        }
+
+        function logout() {
+            saveProgress();
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            showPage('loginPage');
+            document.getElementById('loginForm').reset();
+        }
+
+        // ========== PAGE NAVIGATION ==========
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            
+            if (pageId !== 'loginPage' && currentUser) {
+                if (currentUser.role === 'TEACHER' || currentUser.role === 'ADMIN') {
+                    document.querySelectorAll('[id^=adminBtn]').forEach(btn => btn.classList.remove('hidden'));
+                }
+                
+                if (pageId === 'lessonsPage') loadLessons();
+                if (pageId === 'profilePage') loadProfile();
+                if (pageId === 'adminPage') loadAdmin();
+            }
+        }
+
+        // ========== DASHBOARD ==========
+        function loadDashboard() {
+            if (!currentUser || !userProgress[currentUser.id]) return;
+            
+            const progress = userProgress[currentUser.id];
+            
+            document.getElementById('userEmoji').textContent = currentUser.emoji;
+            document.getElementById('welcomeText').textContent = `Welcome back, ${currentUser.name.split(' ')[0]}! 👋`;
+            
+            const completed = progress.completedLessons.length;
+            const achievements = progress.achievements.length;
+            const speakingMinutes = Math.floor(progress.speakingTime / 60);
+            
+            document.getElementById('statLessons').textContent = Object.keys(lessons).length;
+            document.getElementById('statCompleted').textContent = completed;
+            document.getElementById('statAchievements').textContent = achievements;
+            document.getElementById('statSpeaking').textContent = speakingMinutes + 'm';
+            
+            const recentContainer = document.getElementById('recentLessons');
+            const recentLessons = progress.completedLessons.slice(-3).map(id => lessons[id]).filter(Boolean);
+            
+            if (recentLessons.length === 0) {
+                recentContainer.innerHTML = '<p class="text-gray-500 col-span-3">Start your first week to see progress here!</p>';
+            } else {
+                recentContainer.innerHTML = recentLessons.map(l => `
+                    <div class="bg-purple-50 rounded-lg p-4 border-l-4 border-purple-500">
+                        <h4 class="font-semibold text-gray-800">${l.icon} ${l.title}</h4>
+                        <p class="text-sm text-gray-600">Completed ✅</p>
+                    </div>
+                `).join('');
+            }
+            
+            const ctx = document.getElementById('progressChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Weeks Completed',
+                        data: generateWeeklyData(completed),
+                        borderColor: '#8b5cf6',
+                        backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, max: 5 } }
+                }
+            });
+        }
+
+        function generateWeeklyData(totalCompleted) {
+            const data = [0, 0, 0, 0, 0, 0, 0];
+            for (let i = 0; i < totalCompleted && i < 7; i++) {
+                data[Math.floor(Math.random() * 7)]++;
+            }
+            return data;
+        }
+
+        // ========== LESSONS ==========
+        function loadLessons() {
+            const container = document.getElementById('allLessonsContainer');
+            const progress = userProgress[currentUser.id] || { completedLessons: [] };
+            
+            container.innerHTML = Object.keys(lessons).map(key => {
+                const lesson = lessons[key];
+                const isCompleted = progress.completedLessons.includes(key);
+                
+                return `
+                    <div class="lesson-card bg-white rounded-2xl shadow-lg p-6 card-hover ${isCompleted ? 'border-2 border-green-500' : ''}">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-4xl">${lesson.icon}</span>
+                                <div>
+                                    <h3 class="text-2xl font-bold text-gray-800">${lesson.title}</h3>
+                                    <p class="text-sm text-gray-600">${lesson.content.length} conversation pairs</p>
+                                </div>
+                            </div>
+                            <div class="flex space-x-2">
+                                ${isCompleted ? '<span class="text-green-500 text-2xl" title="Completed">✅</span>' : '<span class="text-gray-300 text-2xl" title="Not started">⏳</span>'}
+                                <button onclick="toggleLesson('${key}')" class="bg-blue-500 text-white px-3 py-1 rounded-lg hover:bg-blue-600">${isCompleted ? 'Review' : 'Start'}</button>
+                            </div>
+                        </div>
+                        <div id="lesson-${key}" class="hidden space-y-4 border-t pt-4">
+                            <div class="video-container">
+                                <iframe src="${lesson.video}" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+                            </div>
+                            ${lesson.content.map((item, idx) => `
+                                <div class="question" data-text="${item.question}" onclick="speakText('${item.question}', this)">
+                                    ❓ ${item.question}
+                                </div>
+                                <div class="answer" data-text="${item.answer}" onclick="speakText('${item.answer}', this)">
+                                    💬 ${item.answer}
+                                </div>
+                            `).join('')}
+                            <button onclick="completeLesson('${key}')" class="mt-4 bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 w-full">Mark as Completed ✅</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleLesson(lessonId) {
+            const content = document.getElementById(`lesson-${lessonId}`);
+            content.classList.toggle('hidden');
+        }
+
+        function speakText(text, element) {
+            if (!text || isMuted) return;
+            
+            synth.cancel();
+            document.querySelectorAll('.speaking').forEach(el => el.classList.remove('speaking'));
+            element.classList.add('speaking');
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 1;
+            utterance.pitch = 1;
+            utterance.volume = 1;
+            
+            const startTime = Date.now();
+            utterance.onend = function() {
+                element.classList.remove('speaking');
+                const duration = Math.floor((Date.now() - startTime) / 1000);
+                if (userProgress[currentUser.id]) {
+                    userProgress[currentUser.id].speakingTime += duration;
+                    saveProgress();
+                }
+            };
+            
+            synth.speak(utterance);
+        }
+
+        function completeLesson(lessonId) {
+            const progress = userProgress[currentUser.id];
+            if (!progress.completedLessons.includes(lessonId)) {
+                progress.completedLessons.push(lessonId);
+                checkAchievements();
+                saveProgress();
+                loadLessons();
+                loadDashboard();
+                alert('🎉 Week completed! Great job!');
+            }
+        }
+
+        // ========== PROFILE ==========
+        function loadProfile() {
+            document.getElementById('profileEmoji').textContent = currentUser.emoji;
+            document.getElementById('profileName').value = currentUser.name;
+            document.getElementById('profileEmail').value = currentUser.email;
+            document.getElementById('profileRole').value = currentUser.role;
+            
+            // Update mute button state
+            updateMuteButton();
+            
+            const progress = userProgress[currentUser.id];
+            
+            const achievementsContainer = document.getElementById('userAchievements');
+            if (progress.achievements.length === 0) {
+                achievementsContainer.innerHTML = '<p class="text-gray-500">Complete weeks to earn achievements!</p>';
+            } else {
+                achievementsContainer.innerHTML = progress.achievements.map(a => 
+                    `<span class="text-3xl emoji-btn" title="${a}">${getAchievementEmoji(a)}</span>`
+                ).join('');
+            }
+            
+            document.getElementById('totalSpeakingTime').textContent = Math.floor(progress.speakingTime / 60) + 'm';
+            document.getElementById('lessonsCompleted').textContent = progress.completedLessons.length;
+        }
+
+        function getAchievementEmoji(achievement) {
+            const emojis = {
+                'First Week': '🎯',
+                '3 Weeks': '⭐',
+                '5 Weeks': '🌟',
+                'Halfway': '🏆',
+                'All Weeks': '👑',
+                'Speaking Pro': '🎤'
+            };
+            return emojis[achievement] || '🏅';
+        }
+
+        function checkAchievements() {
+            const progress = userProgress[currentUser.id];
+            const completed = progress.completedLessons.length;
+            const allAchievements = [];
+            
+            if (completed >= 1 && !progress.achievements.includes('First Week')) allAchievements.push('First Week');
+            if (completed >= 3 && !progress.achievements.includes('3 Weeks')) allAchievements.push('3 Weeks');
+            if (completed >= 5 && !progress.achievements.includes('5 Weeks')) allAchievements.push('5 Weeks');
+            if (completed >= 4 && !progress.achievements.includes('Halfway')) allAchievements.push('Halfway');
+            if (completed >= 7 && !progress.achievements.includes('All Weeks')) allAchievements.push('All Weeks');
+            if (progress.speakingTime >= 600 && !progress.achievements.includes('Speaking Pro')) allAchievements.push('Speaking Pro');
+            
+            if (allAchievements.length > 0) {
+                progress.achievements.push(...allAchievements);
+                alert(`🏆 New Achievement${allAchievements.length > 1 ? 's' : ''} Unlocked: ${allAchievements.join(', ')}`);
+            }
+        }
+
+        // ========== ADMIN ==========
+        function loadAdmin() {
+            if (currentUser.role !== 'TEACHER' && currentUser.role !== 'ADMIN') return;
+            
+            const students = DEMO_USERS.filter(u => u.role === 'STUDENT');
+            document.getElementById('totalStudents').textContent = students.length;
+            
+            let totalCompletion = 0;
+            let totalSpeaking = 0;
+            
+            students.forEach(student => {
+                const id = btoa(student.email);
+                const progress = userProgress[id];
+                if (progress) {
+                    totalCompletion += progress.completedLessons.length;
+                    totalSpeaking += progress.speakingTime;
+                }
+            });
+            
+            document.getElementById('avgCompletion').textContent = Math.round((totalCompletion / students.length / 7) * 100) + '%';
+            document.getElementById('totalSpeaking').textContent = Math.floor(totalSpeaking / 60) + 'm';
+            
+            // Load detailed analytics
+            loadAnalytics();
+            
+            // Load student progress details
+            const container = document.getElementById('studentsProgress');
+            container.innerHTML = students.map(student => {
+                const id = btoa(student.email);
+                const progress = userProgress[id] || { completedLessons: [], speakingTime: 0, achievements: [] };
+                const completion = Math.round((progress.completedLessons.length / 7) * 100);
+                
+                return `
+                    <div class="border border-gray-200 rounded-lg p-4 mb-4">
+                        <div class="flex justify-between items-center mb-3">
+                            <div>
+                                <h4 class="font-semibold text-gray-800 text-lg">${student.emoji} ${student.name}</h4>
+                                <p class="text-sm text-gray-600">${student.email}</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-2xl font-bold text-purple-600">${completion}%</p>
+                                <p class="text-sm text-gray-600">${progress.completedLessons.length} / 7 weeks</p>
+                            </div>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2 mb-3">
+                            <div class="bg-purple-600 h-2 rounded-full" style="width: ${completion}%"></div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-4 text-sm">
+                            <div>
+                                <span class="font-medium">Speaking Time:</span> ${Math.floor(progress.speakingTime / 60)}m
+                            </div>
+                            <div>
+                                <span class="font-medium">Achievements:</span> ${progress.achievements.length}
+                            </div>
+                            <div>
+                                <span class="font-medium">Last Active:</span> ${getLastActive(id)}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function loadAnalytics() {
+            const students = DEMO_USERS.filter(u => u.role === 'STUDENT');
+            const analyticsContainer = document.getElementById('analyticsGrid');
+            
+            // Top Performers
+            const topPerformers = students.map(student => {
+                const id = btoa(student.email);
+                const progress = userProgress[id] || { completedLessons: [], speakingTime: 0 };
+                return {
+                    name: student.name,
+                    completion: Math.round((progress.completedLessons.length / 7) * 100),
+                    speakingTime: Math.floor(progress.speakingTime / 60)
+                };
+            }).sort((a, b) => b.completion - a.completion).slice(0, 3);
+
+            analyticsContainer.innerHTML = `
+                <div class="bg-gradient-to-r from-yellow-50 to-yellow-100 p-4 rounded-lg border-l-4 border-yellow-500">
+                    <h4 class="font-bold text-yellow-800">🏅 Top Performer</h4>
+                    <p class="text-2xl font-bold text-yellow-600">${topPerformers[0] ? topPerformers[0].name : 'None'}</p>
+                    <p class="text-sm text-gray-600">${topPerformers[0] ? topPerformers[0].completion + '% Complete' : 'No data'}</p>
+                </div>
+                <div class="bg-gradient-to-r from-green-50 to-green-100 p-4 rounded-lg border-l-4 border-green-500">
+                    <h4 class="font-bold text-green-800">🎯 Avg. Completion</h4>
+                    <p class="text-2xl font-bold text-green-600">${Math.round(topPerformers.reduce((acc, s) => acc + s.completion, 0) / topPerformers.length) || 0}%</p>
+                    <p class="text-sm text-gray-600">Class Average</p>
+                </div>
+                <div class="bg-gradient-to-r from-blue-50 to-blue-100 p-4 rounded-lg border-l-4 border-blue-500">
+                    <h4 class="font-bold text-blue-800">🎤 Total Speaking</h4>
+                    <p class="text-2xl font-bold text-blue-600">${Math.floor(students.reduce((acc, s) => acc + (userProgress[btoa(s.email)]?.speakingTime || 0), 0) / 60)}m</p>
+                    <p class="text-sm text-gray-600">Class Total</p>
+                </div>
+            `;
+        }
+
+        function getLastActive(userId) {
+            // Simulate last active time (in real app, this would come from server)
+            const times = ['2 hours ago', 'Today', 'Yesterday', '3 days ago', '1 week ago'];
+            return times[Math.floor(Math.random() * times.length)];
+        }
+
+        // ========== STUDENT ACCOUNT CREATION ==========
+        function createStudentAccount() {
+            const name = document.getElementById('newStudentName').value.trim();
+            if (!name) {
+                alert('Please enter a student name');
+                return;
+            }
+            
+            // Generate credentials
+            const studentNumber = DEMO_USERS.filter(u => u.role === 'STUDENT').length + 1;
+            const email = `student${studentNumber}@course.local`;
+            const password = Math.random().toString(36).slice(-8);
+            
+            // Create new student
+            const newStudent = {
+                email: email,
+                password: password,
+                name: name,
+                role: 'STUDENT',
+                emoji: COMMON_EMOJIS[Math.floor(Math.random() * COMMON_EMOJIS.length)]
+            };
+            
+            DEMO_USERS.push(newStudent);
+            localStorage.setItem('demoUsers', JSON.stringify(DEMO_USERS));
+            
+            // Initialize progress for new student
+            userProgress[btoa(email)] = {
+                completedLessons: [],
+                speakingTime: 0,
+                achievements: [],
+                currentAccent: 'en-US',
+                currentSpeed: 1
+            };
+            saveProgress();
+            
+            // Clear input
+            document.getElementById('newStudentName').value = '';
+            
+            // Show credentials modal
+            document.getElementById('newStudentEmail').textContent = email;
+            document.getElementById('newStudentPassword').textContent = password;
+            document.getElementById('credentialsModal').classList.remove('hidden');
+            document.getElementById('credentialsModal').classList.add('flex');
+            
+            // Reload admin data
+            loadAdmin();
+        }
+
+        function downloadCredentials() {
+            const email = document.getElementById('newStudentEmail').textContent;
+            const password = document.getElementById('newStudentPassword').textContent;
+            const text = `Course B1 Pro - Student Credentials\n\nEmail: ${email}\nPassword: ${password}\n\nLogin URL: [Your Course URL]\n\nKeep this information secure!`;
+            
+            const blob = new Blob([text], { type: 'text/plain' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'Student_Credentials.txt';
+            link.click();
+        }
+
+        function closeCredentialsModal() {
+            document.getElementById('credentialsModal').classList.add('hidden');
+            document.getElementById('credentialsModal').classList.remove('flex');
+        }
+
+        // ========== MUTE FUNCTIONALITY ==========
+        function toggleMute() {
+            isMuted = !isMuted;
+            localStorage.setItem('isMuted', JSON.stringify(isMuted));
+            updateMuteButton();
+            
+            if (isMuted) {
+                synth.cancel();
+                document.querySelectorAll('.speaking').forEach(el => el.classList.remove('speaking'));
+            }
+        }
+
+        function updateMuteButton() {
+            const btn = document.getElementById('muteBtn');
+            if (isMuted) {
+                btn.textContent = '🔇 Muted';
+                btn.className = 'bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600';
+            } else {
+                btn.textContent = '🔊 Sound On';
+                btn.className = 'bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600';
+            }
+        }
+
+        // ========== EMOJI & SETTINGS ==========
+        function changeEmoji() {
+            const modal = document.getElementById('emojiPickerModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            const grid = document.getElementById('emojiGrid');
+            grid.innerHTML = COMMON_EMOJIS.map(e => 
+                `<button class="text-4xl p-2 hover:bg-gray-100 rounded-lg" onclick="selectEmoji('${e}')">${e}</button>`
+            ).join('');
+        }
+
+        function selectEmoji(emoji) {
+            currentUser.emoji = emoji;
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            closeEmojiPicker();
+            document.querySelectorAll('#userEmoji, #profileEmoji').forEach(el => el.textContent = emoji);
+        }
+
+        function closeEmojiPicker() {
+            const modal = document.getElementById('emojiPickerModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ========== STORAGE ==========
+        function saveProgress() {
+            if (currentUser && userProgress[currentUser.id]) {
+                localStorage.setItem('userProgress', JSON.stringify(userProgress));
+            }
+        }
+
+        // ========== INITIALIZATION ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedProgress = localStorage.getItem('userProgress');
+            if (savedProgress) {
+                userProgress = JSON.parse(savedProgress);
+            }
+            
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                
+                if (!userProgress[currentUser.id]) {
+                    userProgress[currentUser.id] = {
+                        completedLessons: [],
+                        speakingTime: 0,
+                        achievements: [],
+                        currentAccent: 'en-US',
+                        currentSpeed: 1
+                    };
+                }
+                
+                showPage('dashboardPage');
+                loadDashboard();
+            }
+            
+            document.getElementById('loginForm').addEventListener('submit', login);
+
+            document.addEventListener('keydown', function(e) {
+                if (e.ctrlKey && e.key === 's') {
+                    e.preventDefault();
+                    synth.cancel();
+                    document.querySelectorAll('.speaking').forEach(el => el.classList.remove('speaking'));
+                }
+                if (e.key === 'Escape') {
+                    closeEmojiPicker();
+                    closeCredentialsModal();
+                }
+            });
+
+            setInterval(saveProgress, 30000);
+
+            if (!savedUser) {
+                setTimeout(() => {
+                    alert('🎉 Welcome to Course B1 Pro!\n\nTeacher Login: teacher@demo.com / teacher123\n\nUse the Admin panel to create student accounts.\n\nHappy Teaching! 🎓');
+                }, 1000);
+            }
+            
+            // Load mute state
+            updateMuteButton();
+        });
+
+        // Global error handling
+        window.addEventListener('error', function(e) {
+            console.error('Course B1 Error', e.error);
+            alert('❌ Something went wrong. Please refresh the page.');
+        });
+    </script>
+</body>
+</html>

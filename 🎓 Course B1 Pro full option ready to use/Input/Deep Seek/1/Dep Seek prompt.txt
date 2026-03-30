@@ -1,0 +1,9 @@
+"Use this code to track student progress with advanced analytics. Create student accounts, monitor video engagement (plays, pauses, completion rates), and receive automated alerts when students fall behind their study plans. The system now rewards video completion and lesson mastery with achievement badges, while providing three flexible study schedules (1-week intensive, 2-week balanced, 3-week relaxed) with smart reminders."
+Feature: When a student first logs in (or via their profile), they can select a 1-week, 2-week, or 3-week plan.
+Reminder System: The Dashboard now features a dynamic status card. If the student's completion rate is slower than their selected timeline, a "⚠️ Behind Schedule" alert appears to nudge them.
+Active Watching Mode: The video is initially hidden behind an overlay. The student must click "Start Watching" to begin. This allows us to record a precise 
+Pause Tracking: To pause the video, the student uses a custom "Pause Tracking" button which hides the video and logs a "Pause" event. This tracks engagement accurately.
+Completion: Students manually mark "I Finished Watching," which awards them points and updates their "Video Score"
+Weekly Progress: A line chart showing lessons completed over time.
+
+Video Analytics: A bar chart comparing "Focus Time" vs. "Pauses" for each lesson, allowing teachers to see if students are struggling to pay attention.

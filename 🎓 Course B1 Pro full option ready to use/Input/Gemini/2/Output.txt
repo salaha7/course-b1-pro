@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course B1 - Secure Interactive English</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .page { display: none; }
+        .page.active { display: block; }
+        .emoji-btn { transition: transform 0.2s; cursor: pointer; }
+        .emoji-btn:hover { transform: scale(1.2); }
+        .card-hover { transition: all 0.3s; }
+        .card-hover:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+        .speaking { animation: pulse 0.8s ease-in-out infinite; border: 3px solid #4CAF50; }
+        @keyframes pulse { 
+            0%, 100% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.7); } 
+            50% { box-shadow: 0 0 0 10px rgba(76, 175, 80, 0); } 
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .lesson-card { animation: fadeIn 0.5s ease-out; }
+        .question { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); padding: 12px; border-radius: 8px; margin-bottom: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
+        .answer { background: linear-gradient(135deg, #d299c2 0%, #fef9d7 100%); padding: 12px; border-radius: 8px; margin-bottom: 12px; margin-left: 20px; cursor: pointer; transition: all 0.3s ease; }
+        .question:hover, .answer:hover { transform: translateX(5px); box-shadow: 0 3px 10px rgba(0,0,0,0.2); }
+        .video-container { position: relative; padding-bottom: 56.25%; height: 0; margin: 15px 0; }
+        .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 8px; }
+        .activity-log { max-height: 300px; overflow-y: auto; }
+        .activity-item { border-left: 3px solid #8b5cf6; padding-left: 12px; margin-bottom: 12px; }
+        .compact-chart { height: 180px !important; }
+        .focus-timer { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .streak-fire { animation: flame 1.5s ease-in-out infinite alternate; }
+        @keyframes flame { from { transform: scale(1); } to { transform: scale(1.1); } }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-purple-50 min-h-screen">
+    
+    <div id="loginPage" class="page active">
+        <div class="flex items-center justify-center h-screen p-4">
+            <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md card-hover">
+                <div class="text-center mb-8">
+                    <h1 class="text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">🎓 Course B1 Pro</h1>
+                    <p class="text-gray-600 mt-2">Secure English Learning Platform 🔒</p>
+                </div>
+              
+                <form id="loginForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                        <input type="text" id="loginUsername" 
+                               class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" 
+                               placeholder="Enter username" 
+                               required 
+                               autocomplete="username"
+                               autocapitalize="none"
+                               inputmode="text">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                        <div class="relative">
+                            <input type="password" id="loginPassword" 
+                                   class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 pr-10" 
+                                   placeholder="••••••••" 
+                                   required 
+                                   autocomplete="current-password"
+                                   enterkeyhint="go">
+                            <button type="button" onclick="toggleLoginPassword()" 
+                                    class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-500 hover:text-purple-600">
+                                <span id="eyeIcon">👁️</span>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-purple-700 shadow-lg">
+                        🚀 Login & Start Learning
+                    </button>
+                </form>
+                
+                <div class="mt-6 text-center">
+                    <p class="text-sm text-gray-500">🔐 Secure Access</p>
+                    <p class="text-xs text-gray-400 mt-1">Contact your teacher for credentials</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="dashboardPage" class="page">
+        <nav class="bg-white shadow-lg sticky top-0 z-40">
+            <div class="container mx-auto px-4 py-3">
+                <div class="flex justify-between items-center">
+                    <h1 class="text-2xl font-bold text-gray-800">🎓 Course B1 Pro</h1>
+                    <div class="flex items-center space-x-4">
+                        <button onclick="showPage('dashboardPage')" class="text-purple-600 font-medium">📊 Dashboard</button>
+                        <button onclick="showPage('lessonsPage')" class="text-gray-600 hover:text-purple-600 font-medium">📅 Weeks</button>
+                        <button onclick="showPage('profilePage')" class="text-gray-600 hover:text-purple-600 font-medium">👤 Profile</button>
+                        <button id="adminBtn" onclick="showPage('adminPage')" class="hidden text-gray-600 hover:text-purple-600 font-medium">🔧 Admin</button>
+                        <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">🚪 Logout</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container mx-auto px-4 py-8 max-w-7xl">
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8 card-hover">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div id="userEmoji" class="text-5xl cursor-pointer emoji-btn" onclick="changeEmoji()">👨‍🎓</div>
+                        <div>
+                            <h2 id="welcomeText" class="text-3xl font-bold text-gray-800">Welcome!</h2>
+                            <p class="text-gray-600" id="userRole">Student Account</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="flex items-center justify-end space-x-2 mb-2">
+                            <span id="streakCount" class="text-2xl font-bold text-orange-500">0</span>
+                            <span class="text-2xl streak-fire">🔥</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Day Streak</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white rounded-2xl shadow-lg p-6 card-hover">
+                    <h3 class="text-xl font-bold mb-4 flex items-center"><span class="mr-2">⏱️</span> Focus Timer</h3>
+                    <div class="text-center">
+                        <div id="timerDisplay" class="text-4xl font-bold text-purple-600 mb-4">25:00</div>
+                        <div class="flex justify-center space-x-2">
+                            <button id="startTimer" onclick="startFocusTimer()" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600">Start</button>
+                            <button id="pauseTimer" onclick="pauseFocusTimer()" class="bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600">Pause</button>
+                            <button id="resetTimer" onclick="resetFocusTimer()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">Reset</button>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-2" id="timerStatus">Ready to focus!</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-lg p-6 card-hover">
+                    <h3 class="text-xl font-bold mb-4 flex items-center"><span class="mr-2">🎯</span> Study Goals</h3>
+                    <div class="space-y-3" id="studyGoalsContainer">
+                        <div class="flex items-center">
+                            <input type="checkbox" id="goal1" class="mr-3 h-5 w-5 text-purple-600" onchange="updateGoal('goal1')">
+                            <label for="goal1" class="text-gray-700">Complete 1 week</label>
+                        </div>
+                    </div>
+                    <button onclick="addCustomGoal()" class="w-full mt-4 bg-gray-100 text-gray-700 py-2 rounded-lg hover:bg-gray-200">+ Add Custom Goal</button>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-lg p-6 card-hover">
+                    <h3 class="text-xl font-bold mb-4 flex items-center"><span class="mr-2">📝</span> Weekly Study Plan</h3>
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center p-2 hover:bg-purple-50 rounded"><span>Monday</span><span id="monProgress" class="text-sm text-gray-600">Not started</span></div>
+                        <div class="flex justify-between items-center p-2 hover:bg-purple-50 rounded"><span>Tuesday</span><span id="tueProgress" class="text-sm text-gray-600">Not started</span></div>
+                        <div class="flex justify-between items-center p-2 hover:bg-purple-50 rounded"><span>Wednesday</span><span id="wedProgress" class="text-sm text-gray-600">Not started</span></div>
+                        <div class="flex justify-between items-center p-2 hover:bg-purple-50 rounded"><span>Thursday</span><span id="thuProgress" class="text-sm text-gray-600">Not started</span></div>
+                        <div class="flex justify-between items-center p-2 hover:bg-purple-50 rounded"><span>Friday</span><span id="friProgress" class="text-sm text-gray-600">Not started</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg p-6 card-hover mb-8">
+                <h3 class="text-2xl font-bold mb-4 flex items-center"><span class="mr-2">📈</span> Weekly Progress</h3>
+                <div class="compact-chart"><canvas id="progressChart"></canvas></div>
+            </div>
+            
+            <div class="bg-white rounded-2xl shadow-lg p-6 mt-8 card-hover">
+                <h3 class="text-2xl font-bold mb-4 flex items-center"><span class="mr-2">⏰</span> Continue Learning</h3>
+                <div id="recentLessons" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="lessonsPage" class="page">
+        <nav class="bg-white shadow-lg sticky top-0 z-40">
+            <div class="container mx-auto px-4 py-3">
+                <div class="flex justify-between items-center">
+                    <h1 class="text-2xl font-bold text-gray-800">🎓 Course B1 Pro</h1>
+                    <div class="flex items-center space-x-4">
+                        <button onclick="showPage('dashboardPage')" class="text-gray-600 hover:text-purple-600 font-medium">📊 Dashboard</button>
+                        <button onclick="showPage('lessonsPage')" class="text-purple-600 font-medium">📅 Weeks</button>
+                        <button onclick="showPage('profilePage')" class="text-gray-600 hover:text-purple-600 font-medium">👤 Profile</button>
+                        <button id="adminBtn2" onclick="showPage('adminPage')" class="hidden text-gray-600 hover:text-purple-600 font-medium">🔧 Admin</button>
+                        <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">🚪 Logout</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+        <div class="container mx-auto px-4 py-8 max-w-6xl">
+            <div id="allLessonsContainer" class="space-y-6"></div>
+        </div>
+    </div>
+
+    <div id="profilePage" class="page">
+        <nav class="bg-white shadow-lg sticky top-0 z-40">
+            <div class="container mx-auto px-4 py-3">
+                <div class="flex justify-between items-center">
+                    <h1 class="text-2xl font-bold text-gray-800">🎓 Course B1 Pro</h1>
+                    <div class="flex items-center space-x-4">
+                        <button onclick="showPage('dashboardPage')" class="text-gray-600 hover:text-purple-600 font-medium">📊 Dashboard</button>
+                        <button onclick="showPage('lessonsPage')" class="text-gray-600 hover:text-purple-600 font-medium">📅 Weeks</button>
+                        <button onclick="showPage('profilePage')" class="text-purple-600 font-medium">👤 Profile</button>
+                        <button id="adminBtn3" onclick="showPage('adminPage')" class="hidden text-gray-600 hover:text-purple-600 font-medium">🔧 Admin</button>
+                        <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">🚪 Logout</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container mx-auto px-4 py-8 max-w-4xl">
+            <div class="bg-white rounded-2xl shadow-lg p-8">
+                <h2 class="text-3xl font-bold mb-6 flex items-center"><span class="mr-3">👤</span> My Profile</h2>
+                <div class="text-center mb-8">
+                    <div id="profileEmoji" class="text-8xl mb-4 cursor-pointer emoji-btn" onclick="changeEmoji()">👨‍🎓</div>
+                    <button onclick="changeEmoji()" class="bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600">Change Avatar</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div><label class="block font-medium text-gray-700 mb-2">Full Name</label><input id="profileName" type="text" class="w-full p-3 border border-gray-300 rounded-lg bg-gray-50" readonly></div>
+                    <div><label class="block font-medium text-gray-700 mb-2">Username</label><input id="profileUsername" type="text" class="w-full p-3 border border-gray-300 rounded-lg bg-gray-50" readonly></div>
+                    <div><label class="block font-medium text-gray-700 mb-2">Role</label><input id="profileRole" type="text" class="w-full p-3 border border-gray-300 rounded-lg bg-gray-50" readonly></div>
+                    <div><label class="block font-medium text-gray-700 mb-2">Account Created</label><input id="profileCreated" type="text" class="w-full p-3 border border-gray-300 rounded-lg bg-gray-50" readonly></div>
+                </div>
+                <div id="certificateSection" class="mt-6 p-4 bg-gradient-to-r from-yellow-50 to-yellow-100 rounded-lg border-2 border-yellow-300 hidden">
+                    <h3 class="font-bold text-yellow-800 mb-4 flex items-center"><span class="mr-2">🏆</span> Course Completion Certificate</h3>
+                    <p class="text-yellow-700 mb-4">Congratulations! You've completed all 7 weeks!</p>
+                    <button onclick="generateCertificate()" class="bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600 font-semibold">🎓 Download Certificate</button>
+                </div>
+                <div class="mt-6 p-4 bg-gray-50 rounded-lg">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-gray-800 flex items-center"><span class="mr-2">🔊</span> Sound</h3>
+                        <button onclick="toggleMute()" id="muteBtn" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">🔊 Sound On</button>
+                    </div>
+                </div>
+                <div class="mt-6 p-4 bg-purple-50 rounded-lg">
+                    <h3 class="font-bold text-purple-800 mb-4 flex items-center"><span class="mr-2">🏆</span> Achievements</h3>
+                    <div id="userAchievements" class="flex flex-wrap gap-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminPage" class="page">
+        <nav class="bg-white shadow-lg sticky top-0 z-40">
+            <div class="container mx-auto px-4 py-3">
+                <div class="flex justify-between items-center">
+                    <h1 class="text-2xl font-bold text-gray-800">🎓 Course B1 Pro</h1>
+                    <div class="flex items-center space-x-4">
+                        <button onclick="showPage('dashboardPage')" class="text-gray-600 hover:text-purple-600 font-medium">📊 Dashboard</button>
+                        <button onclick="showPage('lessonsPage')" class="text-gray-600 hover:text-purple-600 font-medium">📅 Weeks</button>
+                        <button onclick="showPage('profilePage')" class="text-gray-600 hover:text-purple-600 font-medium">👤 Profile</button>
+                        <button onclick="showPage('adminPage')" class="text-purple-600 font-medium">🔧 Admin</button>
+                        <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">🚪 Logout</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container mx-auto px-4 py-8 max-w-6xl">
+            <h2 class="text-3xl font-bold mb-6 flex items-center"><span class="mr-3">🔧</span> Teacher Admin Panel</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white rounded-2xl shadow-lg p-6 card-hover"><h3 class="text-xl font-bold mb-2">👥 Total Students</h3><p id="totalStudents" class="text-3xl font-bold text-blue-600">0</p></div>
+                <div class="bg-white rounded-2xl shadow-lg p-6 card-hover"><h3 class="text-xl font-bold mb-2">✅ Avg. Completion</h3><p id="avgCompletion" class="text-3xl font-bold text-green-600">0%</p></div>
+                <div class="bg-white rounded-2xl shadow-lg p-6 card-hover"><h3 class="text-xl font-bold mb-2">🎤 Total Practice</h3><p id="totalSpeaking" class="text-3xl font-bold text-purple-600">0m</p></div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+                <h3 class="text-xl font-bold mb-4 flex items-center"><span class="mr-2">➕</span> Create New Student Account</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <input type="text" id="newStudentName" placeholder="Student Full Name" class="p-3 border border-gray-300 rounded-lg">
+                    <input type="text" id="newStudentUsername" placeholder="Username (auto-generated)" class="p-3 border border-gray-300 rounded-lg bg-gray-50" readonly>
+                </div>
+                <div class="flex gap-4">
+                    <button onclick="generateUsername()" class="bg-blue-500 text-white px-6 py-3 rounded-lg hover:bg-blue-600 font-semibold">🔄 Generate Username</button>
+                    <button onclick="createStudentAccount()" class="bg-green-500 text-white px-6 py-3 rounded-lg hover:bg-green-600 font-semibold">✅ Create Account</button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+                <h3 class="text-xl font-bold mb-4 flex items-center"><span class="mr-2">📋</span> All Students</h3>
+                <div id="studentsProgress" class="space-y-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="studentDetailModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl p-6 max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold">Student Activity Details</h3>
+                <button onclick="closeStudentDetail()" class="text-gray-500 hover:text-gray-700 text-2xl">×</button>
+            </div>
+            <div id="studentDetailContent"></div>
+            <button onclick="closeStudentDetail()" class="mt-6 w-full bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600">Close</button>
+        </div>
+    </div>
+
+    <div id="credentialsModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full">
+            <h3 class="text-2xl font-bold mb-4 text-center">🎉 Student Account Created!</h3>
+            <div class="bg-green-50 border-2 border-green-500 p-6 rounded-lg mb-6">
+                <p class="text-sm text-gray-600 mb-4">Share these credentials with your student:</p>
+                <div class="space-y-3">
+                    <div class="bg-white p-3 rounded"><p class="text-xs text-gray-500">Name</p><p class="font-bold text-lg" id="newStudentName2"></p></div>
+                    <div class="bg-white p-3 rounded"><p class="text-xs text-gray-500">Username</p><p class="font-mono text-lg font-bold text-blue-600" id="newStudentUsername2"></p></div>
+                    <div class="bg-white p-3 rounded"><p class="text-xs text-gray-500">Password</p><p class="font-mono text-lg font-bold text-red-600" id="newStudentPassword"></p></div>
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="downloadCredentials()" class="flex-1 bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600">⬇ Download</button>
+                <button onclick="copyCredentials()" class="flex-1 bg-purple-500 text-white py-2 rounded-lg hover:bg-purple-600">📋 Copy</button>
+                <button onclick="closeCredentialsModal()" class="flex-1 bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="emojiPickerModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-4 max-w-lg w-full max-h-96 overflow-y-auto">
+            <h3 class="text-xl font-bold mb-4">Choose Your Avatar</h3>
+            <div class="grid grid-cols-8 gap-2" id="emojiGrid"></div>
+            <button onclick="closeEmojiPicker()" class="mt-4 w-full bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600">Close</button>
+        </div>
+    </div>
+
+    <script>
+        const TEACHER_CREDENTIALS = { username: 'teacher', password: 'TeachB1_2024!', name: 'Salah Ayoob', role: 'TEACHER', emoji: '👩‍🏫' };
+        let DEMO_USERS = [];
+        const COMMON_EMOJIS = ['👨‍🎓', '👩‍🎓', '👦', '👧', '🧑‍🎓', '👨‍🏫', '👩‍🏫', '🧑‍🏫', '🤖', '🎨', '🎭', '🎬', '🎮', '🎯', '🏆', '⭐', '🌟', '✨', '🔥', '💪', '🧠', '📚', '✏️', '📊'];
+        let currentUser = null;
+        let userProgress = {};
+        let userActivity = {};
+        let userGoals = {};
+        let userStreaks = {};
+        let isMuted = false;
+        let synth = window.speechSynthesis;
+        let progressChartInstance = null;
+        let focusTimer = null;
+        let timerSeconds = 25 * 60;
+        let isTimerRunning = false;
+
+        function parseLessonContent(text) {
+            const lines = text.split('\n').filter(line => line.trim());
+            const content = [];
+            for (let i = 0; i < lines.length; i += 2) {
+                const question = lines[i].trim();
+                const answer = lines[i + 1] ? lines[i + 1].trim() : '';
+                if (question && answer) content.push({ question, answer });
+            }
+            return content;
+        }
+
+        const lessons = {
+            week1: { title: 'Week 1: My Family', icon: '👨‍👩‍👧‍👦', video: 'https://videoo.org/v/embed/xwFAn23LQ10si9EWmOmNWDKrIR5cl', content: parseLessonContent(`My husband\nMy wife\nWhat is your husband's / wife's job?\nMy wife's job is a nurse\nMy wife's job is a housewife\nMy husband's job is a teacher`) },
+            week2: { title: 'Week 2: Festivals', icon: '🎉', video: 'https://videoo.org/v/embed/4bdhl9pMYbksipg0wKhbG5O4pN', content: parseLessonContent(`What are some of the most popular festivals?\nMy country's most popular festivals are Eid and Christmas`) },
+            week3: { title: 'Week 3: Means of Transport', icon: '🚌', video: 'https://videoo.org/v/embed/koKULu0u7wUsiuUuYKkNzHsQaWjwf', content: parseLessonContent(`Can you ride a motorbike?\nYes, I ride a bike`) },
+            week4: { title: 'Week 4: Special Occasions', icon: '🎊', video: 'https://videoo.org/v/embed/DsBdnZXn43EsikiOOOQnopdzh7Pza', content: parseLessonContent(`What is your favourite occasion?\nMy special occasion is my birthday`) },
+            week5: { title: 'Week 5: Entertainment', icon: '🎬', video: 'https://videoo.org/v/embed/thZFMulrQeosiMlRViYcA9PtV9HCQ', content: parseLessonContent(`What is your favourite type of entertainment?\nWatching movies`) },
+            week6: { title: 'Week 6: Recent Personal Experience', icon: '🎯', video: 'https://videoo.org/v/embed/7wHNzoe8Lh4siMNQY80JFcIoG1TIS', content: parseLessonContent(`Have you ever visited new places recently?\nYes, recently I visited Scotland`) },
+            week7: { title: 'Week 7: Music', icon: '🎵', video: 'https://videoo.org/v/embed/m-eoymsiPncsi5-XH8d-m3uA5M56-', content: parseLessonContent(`Who are your favourite bands?\nMy favorite band is the Beatles`) }
+        };
+
+        // --- NEW HELPER FUNCTIONS ---
+        function toggleLoginPassword() {
+            const input = document.getElementById('loginPassword');
+            const icon = document.getElementById('eyeIcon');
+            if (input.type === "password") { input.type = "text"; icon.textContent = "🙈"; } 
+            else { input.type = "password"; icon.textContent = "👁️"; }
+        }
+
+        function resetLesson(lessonId) {
+            if (!currentUser || !userProgress[currentUser.id]) return;
+            if (confirm("Restart this week? Progress will be reset.")) {
+                const progress = userProgress[currentUser.id];
+                progress.completedLessons = progress.completedLessons.filter(id => id !== lessonId);
+                saveProgress(); loadLessons(); loadDashboard();
+                logActivity('RESET_LESSON', { lessonId: lessonId });
+            }
+        }
+
+        function getLocationLink(log) {
+            if (log && log.details && log.details.lat) {
+                return `<a href="https://maps.google.com/?q=${log.details.lat},${log.details.lng}" target="_blank" class="text-blue-500 hover:underline text-xs">📍 Map</a>`;
+            }
+            return '';
+        }
+
+        // --- CORE FUNCTIONS ---
+        function loadFromStorage() {
+            try {
+                if(localStorage.getItem('secureUsers')) DEMO_USERS = JSON.parse(localStorage.getItem('secureUsers'));
+                if(localStorage.getItem('secureProgress')) userProgress = JSON.parse(localStorage.getItem('secureProgress'));
+                if(localStorage.getItem('userActivity')) userActivity = JSON.parse(localStorage.getItem('userActivity'));
+                if(localStorage.getItem('isMuted')) isMuted = JSON.parse(localStorage.getItem('isMuted'));
+            } catch (e) { console.error('Error loading storage:', e); }
+        }
+
+        function saveProgress() {
+            try {
+                if (currentUser && userProgress[currentUser.id]) {
+                    userProgress[currentUser.id].lastActive = new Date().toISOString();
+                    localStorage.setItem('secureProgress', JSON.stringify(userProgress));
+                }
+            } catch (e) {}
+        }
+
+        function logActivity(action, details = {}) {
+            if (!currentUser) return;
+            const userId = currentUser.id;
+            if (!userActivity[userId]) userActivity[userId] = [];
+            userActivity[userId].push({ timestamp: new Date().toISOString(), action: action, details: details });
+            if (userActivity[userId].length > 100) userActivity[userId] = userActivity[userId].slice(-100);
+            localStorage.setItem('userActivity', JSON.stringify(userActivity));
+        }
+
+        function login(event) {
+            event.preventDefault();
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            let user = null;
+            if (username === TEACHER_CREDENTIALS.username && password === TEACHER_CREDENTIALS.password) {
+                user = { ...TEACHER_CREDENTIALS, id: 'teacher_main' };
+            } else {
+                const foundUser = DEMO_USERS.find(u => u.username === username && u.password === password);
+                if (foundUser) user = { ...foundUser };
+            }
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                if (!userProgress[currentUser.id]) {
+                    userProgress[currentUser.id] = { completedLessons: [], speakingTime: 0, studyTime: 0, achievements: [], lastActive: new Date().toISOString() };
+                }
+                saveProgress();
+                
+                // GEOLOCATION Logic
+                if (navigator.geolocation && user.role !== 'TEACHER') {
+                    navigator.geolocation.getCurrentPosition(
+                        (pos) => logActivity('LOGIN', { username: user.username, lat: pos.coords.latitude, lng: pos.coords.longitude }),
+                        (err) => logActivity('LOGIN', { username: user.username, location: "Denied" })
+                    );
+                } else {
+                    logActivity('LOGIN', { username: user.username });
+                }
+                showPage('dashboardPage'); loadDashboard();
+            } else { alert('❌ Invalid credentials!'); }
+        }
+
+        function logout() {
+            if (currentUser) logActivity('LOGOUT', { username: currentUser.username });
+            saveProgress(); currentUser = null; localStorage.removeItem('currentUser');
+            showPage('loginPage'); document.getElementById('loginForm').reset();
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            if (pageId !== 'loginPage' && currentUser) {
+                if (currentUser.role === 'TEACHER') document.querySelectorAll('[id^=adminBtn]').forEach(btn => btn.classList.remove('hidden'));
+                if (pageId === 'lessonsPage') loadLessons();
+                if (pageId === 'profilePage') loadProfile();
+                if (pageId === 'adminPage' && currentUser.role === 'TEACHER') loadAdmin();
+            }
+        }
+
+        function loadDashboard() {
+            if (!currentUser || !userProgress[currentUser.id]) return;
+            const progress = userProgress[currentUser.id];
+            document.getElementById('welcomeText').textContent = `Welcome, ${currentUser.name.split(' ')[0]}!`;
+            document.getElementById('statCompleted').textContent = progress.completedLessons.length;
+            
+            // Stats
+            const ctx = document.getElementById('progressChart').getContext('2d');
+            if(progressChartInstance) progressChartInstance.destroy();
+            progressChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(lessons).map(k => lessons[k].title.split(':')[0]),
+                    datasets: [{ label: 'Status', data: Object.keys(lessons).map(k => progress.completedLessons.includes(k) ? 100 : 0), backgroundColor: '#10b981' }]
+                },
+                options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { max: 100 } } }
+            });
+        }
+
+        function loadLessons() {
+            const container = document.getElementById('allLessonsContainer');
+            const progress = userProgress[currentUser.id] || { completedLessons: [] };
+            container.innerHTML = Object.keys(lessons).map(key => {
+                const lesson = lessons[key];
+                const isCompleted = progress.completedLessons.includes(key);
+                return `
+                    <div class="lesson-card bg-white rounded-2xl shadow-lg p-6 card-hover ${isCompleted ? 'border-2 border-green-500' : ''}">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="flex items-center space-x-3"><span class="text-4xl">${lesson.icon}</span>
+                                <div><h3 class="text-2xl font-bold text-gray-800">${lesson.title}</h3></div>
+                            </div>
+                            <div class="flex space-x-2">
+                                ${isCompleted ? '<span class="text-green-500 text-2xl">✅</span>' : '<span class="text-gray-300 text-2xl">⏳</span>'}
+                                <button onclick="toggleLesson('${key}')" class="bg-blue-500 text-white px-3 py-1 rounded-lg hover:bg-blue-600">${isCompleted ? 'Review' : 'Start'}</button>
+                                ${isCompleted ? `<button onclick="resetLesson('${key}')" class="bg-red-100 text-red-600 px-3 py-1 rounded-lg hover:bg-red-200 border border-red-200">↺ Reset</button>` : ''}
+                            </div>
+                        </div>
+                        <div id="lesson-${key}" class="hidden space-y-4 border-t pt-4">
+                            <div class="video-container"><iframe src="${lesson.video}" allowfullscreen></iframe></div>
+                            ${lesson.content.map(item => `<div class="question" onclick="speakText(\`${item.question}\`, this)">❓ ${item.question}</div><div class="answer" onclick="speakText(\`${item.answer}\`, this)">💬 ${item.answer}</div>`).join('')}
+                            <button onclick="completeLesson('${key}')" class="mt-4 bg-green-500 text-white px-4 py-2 rounded-lg w-full">Mark as Completed ✅</button>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function toggleLesson(id) { document.getElementById(`lesson-${id}`).classList.toggle('hidden'); }
+        function speakText(text, el) {
+            if(isMuted) return;
+            synth.cancel(); document.querySelectorAll('.speaking').forEach(e => e.classList.remove('speaking'));
+            el.classList.add('speaking');
+            const u = new SpeechSynthesisUtterance(text);
+            u.onend = () => { el.classList.remove('speaking'); if(userProgress[currentUser.id]) { userProgress[currentUser.id].speakingTime += 5; saveProgress(); } };
+            synth.speak(u);
+        }
+        function completeLesson(id) {
+            if(!userProgress[currentUser.id].completedLessons.includes(id)) {
+                userProgress[currentUser.id].completedLessons.push(id);
+                saveProgress(); loadLessons(); loadDashboard();
+            }
+        }
+
+        function loadProfile() {
+            document.getElementById('profileName').value = currentUser.name;
+            document.getElementById('profileUsername').value = currentUser.username;
+            if(userProgress[currentUser.id].completedLessons.length >= 7) document.getElementById('certificateSection').classList.remove('hidden');
+        }
+
+        function loadAdmin() {
+            document.getElementById('totalStudents').textContent = DEMO_USERS.length;
+            const list = document.getElementById('studentsProgress');
+            if (DEMO_USERS.length === 0) { list.innerHTML = '<p class="text-gray-500">No students.</p>'; } 
+            else {
+                list.innerHTML = DEMO_USERS.map(u => {
+                    const prog = userProgress[u.id] || { completedLessons: [] };
+                    const percent = Math.round((prog.completedLessons.length / 7) * 100);
+                    return `
+                        <div class="bg-gray-50 p-4 rounded-lg flex flex-col md:flex-row justify-between items-center mb-4 border">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-2xl">${u.emoji}</span>
+                                <div>
+                                    <p class="font-bold text-gray-800">${u.name}</p>
+                                    <div class="text-sm font-mono bg-white px-2 py-1 rounded border border-gray-300 mt-1">
+                                        <span class="text-blue-600">User: ${u.username}</span> | <span class="text-red-500">Pass: ${u.password}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-4">
+                                <div class="text-right"><p class="font-bold text-blue-600">${percent}%</p><p class="text-xs text-gray-500">Progress</p></div>
+                                <button onclick="viewStudentDetail('${u.id}')" class="bg-white border px-3 py-1 rounded hover:bg-gray-100">👁️ Details & Loc</button>
+                            </div>
+                        </div>`;
+                }).join('');
+            }
+        }
+
+        function createStudentAccount() {
+            const name = document.getElementById('newStudentName').value;
+            const user = document.getElementById('newStudentUsername').value;
+            if(!name || !user) return alert('Fill fields');
+            const pass = Math.random().toString(36).slice(-8);
+            const newUser = { id: 'student_'+Date.now(), name: name, username: user, password: pass, role: 'STUDENT', emoji: '👨‍🎓', created: new Date().toISOString().split('T')[0] };
+            DEMO_USERS.push(newUser); localStorage.setItem('secureUsers', JSON.stringify(DEMO_USERS));
+            userProgress[newUser.id] = { completedLessons: [], speakingTime: 0, lastActive: new Date().toISOString() };
+            saveProgress();
+            document.getElementById('newStudentName2').textContent = name;
+            document.getElementById('newStudentUsername2').textContent = user;
+            document.getElementById('newStudentPassword').textContent = pass;
+            document.getElementById('credentialsModal').classList.remove('hidden'); document.getElementById('credentialsModal').classList.add('flex');
+            loadAdmin();
+        }
+
+        function viewStudentDetail(id) {
+            const user = DEMO_USERS.find(u => u.id === id);
+            if(!user) return;
+            document.getElementById('studentDetailModal').classList.remove('hidden');
+            document.getElementById('studentDetailModal').classList.add('flex');
+            const activity = userActivity[id] || [];
+            const content = document.getElementById('studentDetailContent');
+            content.innerHTML = `<div class="activity-log">` + activity.slice().reverse().map(log => `
+                <div class="activity-item">
+                    <div class="flex justify-between">
+                        <p class="text-xs text-gray-500">${new Date(log.timestamp).toLocaleString()}</p>
+                        ${getLocationLink(log)}
+                    </div>
+                    <p class="font-bold text-purple-600">${log.action}</p>
+                    <p class="text-sm text-gray-600 truncate">${JSON.stringify(log.details)}</p>
+                </div>`).join('') + `</div>`;
+        }
+
+        function closeStudentDetail() { document.getElementById('studentDetailModal').classList.add('hidden'); document.getElementById('studentDetailModal').classList.remove('flex'); }
+        function closeCredentialsModal() { document.getElementById('credentialsModal').classList.add('hidden'); document.getElementById('credentialsModal').classList.remove('flex'); }
+        function generateUsername() { 
+            const n = document.getElementById('newStudentName').value.trim(); 
+            if(n) document.getElementById('newStudentUsername').value = n.split(' ')[0].toLowerCase().replace(/[^a-z0-9]/g,'') + Math.floor(Math.random()*1000); 
+        }
+
+        // Init
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFromStorage();
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                if(!userProgress[currentUser.id]) userProgress[currentUser.id] = { completedLessons: [], speakingTime: 0 };
+                showPage('dashboardPage'); loadDashboard();
+            }
+            document.getElementById('loginForm').addEventListener('submit', login);
+        });
+    </script>
+</body>
+</html>
